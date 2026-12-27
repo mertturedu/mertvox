@@ -14,3 +14,16 @@ Built-in voices (made with voice conversion; changed from the originals)
 - chat: speaking style from Gerisi Hikaye, episode 4, CC0
 - voice colour of all four: donor f179, CC0
 - voice conversion: LAION HVC, CC BY 4.0
+
+Language voices (speaking style from these recordings; pitch and voice colour changed)
+- en: Bridget Gaige, LibriVox, public domain
+- es: Claudia Hernández, LibriVox, public domain
+- pt: Leni, LibriVox, public domain
+- de: Christian Al-Kadi, LibriVox, public domain
+- fr: severinelec, LibriVox, public domain
+- it: Simona, LibriVox, public domain
+- ru: Anna Sosnovskaya, LibriVox, public domain
+- ar: Jordanian Arabic Acoustic Dataset, Mohammad Abuoudeh, doi 10.17632/v9n7g7ns49.1, CC BY 4.0
+- ja: ekzemplaro, LibriVox, public domain
+- zh: tsomingliu, LibriVox, public domain
+- id: Elvy Liu, LibriVox, public domain

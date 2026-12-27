@@ -8,6 +8,7 @@ What we learned while tuning MertVox for Turkish, December 2026. The judge was *
 |---|---|
 | Match the reference voice to the feeling of the text. | The biggest step: 6 of 8 readings human-like and 6 of 8 emotional in one round. |
 | Use a lively Turkish speaking style and convert it to a clean voice. | 7 of 10 human-like with converted lively references; 0 of 2 with the plain donor voice in the round before. |
+| Give every language a reference from a native reader. | Words were right in 11 languages. In Chinese two of seven voices gave long broken noise, in Arabic and Italian one of two: always check the words. |
 | Read the whole text in one pass. | Joined sentences sounded like different speakers. |
 | Temperature 0.8, guidance 1.5, 10 steps. | Kept as the winner over many rounds. |
 | Normal punctuation. | 4 of 6, against 2 of 6 with the commas removed. |

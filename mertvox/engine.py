@@ -29,8 +29,15 @@ def _download(repo, env, files=None):
     if os.environ.get(env):
         return Path(os.environ[env])
     from huggingface_hub import snapshot_download
+    from huggingface_hub.errors import GatedRepoError, LocalEntryNotFoundError
 
-    return Path(snapshot_download(repo, allow_patterns=files))
+    try:
+        return Path(snapshot_download(repo, allow_patterns=files))
+    except (GatedRepoError, LocalEntryNotFoundError) as error:
+        if isinstance(error, LocalEntryNotFoundError) and not isinstance(error.__cause__, GatedRepoError):
+            raise
+        raise SystemExit(f"ACCESS NEEDED: 1) open https://huggingface.co/{repo} , log in and accept the access request  "
+                         "2) run: hf auth login  3) run the same command again") from None
 
 
 class MertVox:
@@ -117,7 +124,8 @@ class MertVox:
         `voice`: a name from voices(), or the path of a clean 5-15 s recording you have permission to use.
         The same text sounds different with every seed: make several takes and choose by ear.
         """
-        voice = voice or ("narrator" if self.lang.split("-")[0] == "tr" else "donor")
+        language = self.lang.split("-")[0]
+        voice = voice or ("narrator" if language == "tr" else language if language in voices() else "donor")
         path = VOICES / f"{voice}.wav" if voice in voices() else Path(voice)
         if not path.exists():
             raise FileNotFoundError(f"unknown voice '{voice}'; use one of {', '.join(voices())} or the path of a wav file")

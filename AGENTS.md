@@ -19,9 +19,11 @@ pip install -e .        # with a uv environment: uv pip install -e .
 mertvox voices
 ```
 
-Expect: four voices: `narrator`, `chat`, `joy`, `donor`.
+Expect: 15 voices: `narrator`, `chat`, `joy`, `donor` and one for each of `en es pt de fr it ru ar ja zh id`.
 
-## 3. Check the engine
+## 3. Get access and check the engine
+
+The user must do this part once: open https://huggingface.co/mertturedu/mertvox , log in, accept the access request, then run `hf auth login`. Never ask the user to paste a token into the chat.
 
 ```bash
 mertvox check
@@ -35,7 +37,7 @@ Expect: a line that starts with `OK`. The first run downloads 5.1 GB and continu
 mertvox say "TEXT" --lang tr --voice narrator --takes 3 --out output
 ```
 
-Expect: one path per take. You cannot hear the files: ask the user to listen and choose. Never claim that a reading sounds good.
+`--lang` can be `tr en es pt de fr it ru ar ja zh id`; leave `--voice` out to use the voice of that language. Expect: one path per take. You cannot hear the files: ask the user to listen and choose. Never claim that a reading sounds good.
 
 ## Errors
 
@@ -44,6 +46,7 @@ Expect: one path per take. You cannot hear the files: ask the user to listen and
 | `requires a different Python` | use Python 3.10-3.12 |
 | `module 'torch.jit' has no attribute 'script'` | PyTorch is too new for VoxCPM; run `pip install -e .` again, it pins 2.9.1 |
 | `MPS backend out of memory`, `CUDA out of memory` | close other programs that use the GPU; run one engine at a time |
+| `ACCESS NEEDED` | the user accepts the request on the model page and runs `hf auth login`; a token must allow reading gated repositories |
 | download stops | run the same command again; it continues |
 | `the text has N characters` | split at a paragraph and read each part |
 | `unknown voice` | use a name from `mertvox voices` or the path of a wav file |
