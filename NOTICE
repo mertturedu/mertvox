@@ -1,0 +1,16 @@
+MertVox
+Copyright 2026 Mert Türedü
+
+This project builds on the work of others. These credits are required by their licences; keep them.
+
+Models
+- VoxCPM2, OpenBMB, Apache-2.0: https://huggingface.co/openbmb/VoxCPM2
+  The model repository holds an unchanged copy in base/, with its licence.
+- Trendyol-TTS, Trendyol, MIT: https://huggingface.co/Trendyol/Trendyol-TTS
+  mertvox-turkish.safetensors is its LoRA adapter with the strength changed to 0.3.
+
+Built-in voices (made with voice conversion; changed from the originals)
+- narrator, joy: speaking style from recordings by Leyla Tekül, Storybooks Canada, CC BY
+- chat: speaking style from Gerisi Hikaye, episode 4, CC0
+- voice colour of all four: donor f179, CC0
+- voice conversion: LAION HVC, CC BY 4.0

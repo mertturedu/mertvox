@@ -1,0 +1,48 @@
+# Lessons
+
+What we learned while tuning MertVox for Turkish, December 2026. The judge was **one listener** in blind tests, so read the numbers as hints, not as proof.
+
+## What worked
+
+| Lesson | Evidence |
+|---|---|
+| Match the reference voice to the feeling of the text. | The biggest step: 6 of 8 readings human-like and 6 of 8 emotional in one round. |
+| Use a lively Turkish speaking style and convert it to a clean voice. | 7 of 10 human-like with converted lively references; 0 of 2 with the plain donor voice in the round before. |
+| Read the whole text in one pass. | Joined sentences sounded like different speakers. |
+| Temperature 0.8, guidance 1.5, 10 steps. | Kept as the winner over many rounds. |
+| Normal punctuation. | 4 of 6, against 2 of 6 with the commas removed. |
+| Make many takes and choose. | The same settings give a great take and a robotic one. |
+| 30 % of the Turkish adapter. | At 100 % the female voice turned male in our test. |
+
+## What did not work
+
+| Idea | Result |
+|---|---|
+| Using our own best reading as the next reference voice | 2 of 6 human-like, 0 of 6 emotional |
+| Writing the feeling as an instruction before the text | 1 of 4 |
+| Rewriting the text into very casual speech | 0 of 4 |
+| Longer reference recordings | 1 of 4 |
+| Fine-tuning on Turkish audiobooks | 1 of 4 |
+| Training on the listener's ratings | no better than chance (0.500) |
+| Adding breaths | did not raise the ratings |
+| Shortening pauses a lot | sounds rushed; stay under about 15 % |
+| Automatic scores for "human-like" | none separated good readings from bad ones; the ear decides |
+
+## Technical traps
+
+- **Tiny numeric changes give another take.** Solver rounding, cache size and weight precision each change the reading, like a new seed. That does not make it better or worse. Do not judge a change by one take.
+- **16-bit attention on Apple GPUs.** With PyTorch 2.9.1, `is_causal=True`, 16-bit weights and gradients off, attention was wrong by 36-55 %. An explicit mask fixes it (see `training/train_mac.py`). Speech is made in float32 and is not affected.
+- **PyTorch is pinned to 2.9.1.** With 2.16.0 VoxCPM 2.0.3 does not start (`torch.jit.script` is missing).
+- **The small adapter is close to the full model.** Adapter and full Trendyol weights differ by about 7 % of the change, through rounding. In 8 readings each, both had all words right; 6 and 2 passed our pause check. That is too few to call one better.
+
+## How to test a change
+
+1. Change one thing. Keep the current settings as the comparison.
+2. Use new texts, the same seeds, and no hand-picking.
+3. Drop readings with wrong words or pauses, by the same rule for both sides.
+4. Let a person rate at most four clips without knowing which is which.
+5. Repeat with other texts before you believe it.
+
+## Open problems
+
+Emotion on demand, the same quality on every text, real tests on NVIDIA GPUs, and ratings by native speakers of other languages. The most promising next step is training on emotional Turkish conversation recorded with permission.

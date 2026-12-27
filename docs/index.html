@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MertVox: a Turkish storytelling voice</title>
+<meta name="description" content="Listen to MertVox, an open Turkish storytelling voice by Mert Türedü, and try it yourself.">
+<style>
+:root{--paper:#f3f0e8;--ink:#1d2b2a;--soft:#53625f;--line:#cfd0c4;--mark:#b4432a;--card:#fbfaf5}
+@media (prefers-color-scheme:dark){:root{--paper:#162120;--ink:#eceadf;--soft:#a5b1ac;--line:#33423f;--mark:#ef8465;--card:#1d2b29}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 Charter,Georgia,serif}
+main{max-width:720px;margin:0 auto;padding:56px 20px 72px}
+h1{font-size:clamp(44px,11vw,76px);line-height:1;margin:0 0 18px;letter-spacing:-.02em}
+h2{font-size:26px;margin:56px 0 14px}
+p{margin:0 0 14px}
+.lead{font-size:21px;max-width:34em}
+.soft{color:var(--soft);font-size:16px}
+figure{margin:0 0 20px;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:6px}
+blockquote{margin:0 0 16px;font-size:20px}
+figcaption{color:var(--soft);font-size:16px;margin-bottom:10px}
+audio{width:100%;display:block}
+a{color:var(--mark);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+.go{display:inline-block;padding:13px 22px;background:var(--ink);color:var(--paper);text-decoration:none;border-radius:6px;margin:6px 0 14px}
+pre{overflow-x:auto;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:6px;font:15px/1.6 ui-monospace,Menlo,monospace}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+<h1>MertVox</h1>
+<p class="lead">A Turkish voice that reads short stories the way a person tells them.</p>
+<p class="lead" lang="tr">Kısa hikâyeleri bir insan anlatıyormuş gibi okuyan Türkçe ses.</p>
+<p class="soft">By Mert Türedü. Every voice on this page is made by AI. <span lang="tr">Bu sayfadaki bütün sesler yapay zekâyla üretildi.</span></p>
+
+<h2>Listen <span lang="tr">/ Dinle</span></h2>
+<figure>
+<figcaption>Narrator <span lang="tr">/ Anlatıcı</span></figcaption>
+<blockquote lang="tr">Babaannemin telefon numarasını hâlâ saklıyorum. Bir anlamı olmadığı için aramıyorum. Geçen gün elim yanlışlıkla değdi ve telefon bir kez çaldı. Hemen kapattım, ardından kapattığıma pişman oldum.</blockquote>
+<audio controls preload="metadata" src="samples/narrator.mp3" aria-label="Narrator sample"></audio>
+</figure>
+<figure>
+<figcaption>Chat <span lang="tr">/ Sohbet</span></figcaption>
+<blockquote lang="tr">Babaannemin numarası hâlâ duruyor bende. Aramıyorum tabii, arasam ne olacak. Geçen gün yanlışlıkla elim değdi, bir kere çaldı. Hemen kapattım. Sonra niye kapattım ki dedim, biraz daha çalsaydı.</blockquote>
+<audio controls preload="metadata" src="samples/chat.mp3" aria-label="Chat sample"></audio>
+</figure>
+<p class="soft">These are the two favourite readings from many takes, so an average take is less good. They were made with the full Trendyol-TTS weights; the download uses a smaller adapter with the same strength.</p>
+
+<h2>Try your own text <span lang="tr">/ Kendi metnini dene</span></h2>
+<p>This page cannot run the model, because it needs a graphics card. Google Colab lends you one; you need a Google account.</p>
+<a class="go" href="https://colab.research.google.com/github/mertturedu/mertvox/blob/main/demo.ipynb">Open in Colab <span lang="tr">/ Colab'da aç</span></a>
+<p class="soft">Choose the T4 GPU, then run the cells from top to bottom. The first run downloads about 5 GB.</p>
+
+<h2>Install it <span lang="tr">/ Bilgisayarına kur</span></h2>
+<pre>git clone https://github.com/mertturedu/mertvox
+cd mertvox
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -e .
+mertvox check</pre>
+<p>It needs about 5.7 GB and was tested on an Apple Silicon Mac. The full guide is on <a href="https://github.com/mertturedu/mertvox">GitHub</a> (<a lang="tr" href="https://github.com/mertturedu/mertvox/blob/main/README.tr.md">Türkçe</a>), the model on <a href="https://huggingface.co/mertturedu/mertvox">Hugging Face</a>.</p>
+
+<footer class="soft">
+<p>Built on <a href="https://huggingface.co/openbmb/VoxCPM2">VoxCPM2</a> by OpenBMB (Apache-2.0) and <a href="https://huggingface.co/Trendyol/Trendyol-TTS">Trendyol-TTS</a> (MIT). Speaking styles: Leyla Tekül, Storybooks Canada (CC BY), and Gerisi Hikaye (CC0), converted to another voice with LAION HVC (CC BY 4.0).</p>
+<p>Apache-2.0, copyright 2026 Mert Türedü.</p>
+</footer>
+</main>
+</body>
+</html>

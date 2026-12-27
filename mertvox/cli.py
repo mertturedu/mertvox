@@ -1,0 +1,65 @@
+import argparse
+import sys
+import time
+from pathlib import Path
+
+CHECK_TEXT = ("Babaannemin telefon numarasını hâlâ saklıyorum. Bir anlamı olmadığı için aramıyorum. Geçen gün elim yanlışlıkla "
+              "değdi ve telefon bir kez çaldı. Hemen kapattım, ardından kapattığıma pişman oldum.")
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="mertvox", description="Storytelling text to speech (VoxCPM2 + Trendyol-TTS recipe).")
+    commands = parser.add_subparsers(dest="command", required=True)
+    say = commands.add_parser("say", help="read a text aloud into wav files")
+    say.add_argument("text", help='the text, or "-" to read it from standard input')
+    say.add_argument("--lang", default="tr", help="tr (tuned), en, es, de, fr ... (experimental). Default: tr")
+    say.add_argument("--voice", help="narrator, chat, joy, donor, or the path of a wav file you may use")
+    say.add_argument("--adapter", help="your own LoRA file from training/train_mac.py")
+    say.add_argument("--takes", type=int, default=3, help="how many readings to make; choose the best by ear. Default: 3")
+    say.add_argument("--seed", type=int, default=1, help="seed of the first reading. Default: 1")
+    say.add_argument("--out", default="output", help="folder for the wav files. Default: output")
+    commands.add_parser("voices", help="list the built-in voices")
+    check = commands.add_parser("check", help="make the reference reading and compare it: is the installation right?")
+    check.add_argument("--out", default="output")
+    check.add_argument("--exact", action="store_true", help="use the full Trendyol-TTS model (5 GB more); identical on the author's Mac")
+    args = parser.parse_args()
+
+    from .engine import MertVox, voices
+
+    if args.command == "voices":
+        for name, info in voices().items():
+            print(f"{name:10} {info['about']}\n{'':10} {info['source']}")
+        return
+    import soundfile as sf
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    started = time.time()
+    if args.command == "check":
+        import numpy as np
+
+        engine = MertVox("tr", exact=args.exact)
+        wave = engine.say(CHECK_TEXT, "narrator", 1)
+        sf.write(out / "check.wav", wave, engine.sample_rate)
+        seconds = len(wave) / engine.sample_rate
+        reference = Path(__file__).parents[1] / "tests/reference_tr.wav"
+        if reference.exists():
+            expected, _ = sf.read(reference, dtype="float32")
+            n = min(len(wave), len(expected))
+            if abs(len(wave) - len(expected)) < 2400 and np.corrcoef(wave[:n], expected[:n])[0, 1] > 0.99:
+                print(f"OK identical to the reference ({seconds:.1f} s, took {time.time() - started:.0f} s)")
+                return
+        good = 10 < seconds < 26
+        print(f"{'OK' if good else 'FAILED'} {seconds:.1f} s of speech, not identical to the reference. "
+              f"{'This is normal without --exact, and on another GPU or PyTorch version.' if good else 'Expected 10-26 s.'} Listen to {out / 'check.wav'}")
+        sys.exit(0 if good else 1)
+    text = sys.stdin.read() if args.text == "-" else args.text
+    engine = MertVox(args.lang, adapter=args.adapter)
+    for seed in range(args.seed, args.seed + args.takes):
+        path = out / f"{args.lang}-{Path(args.voice).stem if args.voice else 'default'}-{seed}.wav"
+        sf.write(path, engine.say(text, args.voice, seed), engine.sample_rate)
+        print(path, flush=True)
+
+
+if __name__ == "__main__":
+    main()
