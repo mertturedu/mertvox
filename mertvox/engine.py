@@ -4,13 +4,13 @@ Turkish weights = VoxCPM2 + 0.3 * adapter, one 145 MB file. English, Portuguese,
 same adapter with their own voices (those readings were rated good with it); the other languages use plain VoxCPM2.
 The defaults below were chosen by blind listening. Change one thing at a time and compare by ear (see LESSONS.md).
 """
-import json
 import os
 from pathlib import Path
 
 import numpy as np
 import torch
 
+from .catalog import LANGUAGES, VOICES, base_language, check_input, voices  # noqa: F401 (older scripts import them from here)
 from .clean import clean, quiet_pauses
 
 MODEL_REPO = "mertturedu/mertvox"  # one download: base/ (VoxCPM2, unchanged) + the Turkish adapter
@@ -18,15 +18,7 @@ TURKISH_FILE = "mertvox-turkish.safetensors"
 TURKISH_SHARE = 0.3  # 1.0 turned the female voice male in our tests
 WITH_ADAPTER = {"tr", "en", "pt", "fr", "it"}
 CACHE = 1024  # tokens; also part of the tuned recipe (another size gives other takes)
-LANGUAGES = "tr en es pt de fr it ru ar ja zh id my da nl fi el he hi km ko lo ms no pl sw sv tl th vi".split()
-# Text, reference and speech share the cache, about 100 seconds of speech at most. Characters per second differ by language.
-MAX_CHARACTERS, MAX_BY_LANGUAGE = 600, dict.fromkeys(("ar", "he", "hi", "th", "ja", "zh", "ko"), 300)
 GUIDANCE, STEPS, TEMPERATURE = 1.5, 10, 0.8
-VOICES = Path(__file__).parent / "voices"
-
-
-def voices():
-    return json.loads((VOICES / "voices.json").read_text(encoding="utf-8"))
 
 
 def _download(repo, env, files=None):
@@ -50,45 +42,37 @@ def _download(repo, env, files=None):
                          "2) run: hf auth login  3) run the same command again") from None
 
 
-def check_input(text, lang="tr", voice=None):
-    """Raise ValueError for a wrong language, voice or text, before anything is downloaded. Returns the path of the voice."""
-    language = lang.lower().replace("_", "-").split("-")[0]
-    if language not in LANGUAGES:
-        raise ValueError(f"unknown language '{lang}'; use one of {', '.join(LANGUAGES)}")
-    voice = voice or ("narrator" if language == "tr" else language if language in voices() else "donor")
-    path = VOICES / f"{voice}.wav" if voice in voices() else Path(voice)
-    if not path.is_file():
-        raise ValueError(f"unknown voice '{voice}'; use one of {', '.join(voices())} or the path of a wav file")
-    if not text.strip():
-        raise ValueError("the text is empty")
-    limit = MAX_BY_LANGUAGE.get(language, MAX_CHARACTERS)
-    if len(text) > limit:
-        raise ValueError(f"the text has {len(text)} characters, the limit for this language is {limit}: split it at a paragraph")
-    return path
+def model_folder():
+    """Folder with the model files; downloads them the first time (5.1 GB)."""
+    return _download(MODEL_REPO, "MERTVOX_MODEL", ["base/*", TURKISH_FILE])
+
+
+def adapters(lang, adapter=None):
+    """LoRA files on top of VoxCPM2 for a language. Languages with the same answer can share one loaded engine."""
+    language = base_language(lang)
+    built_in = language == "tr" or (language in WITH_ADAPTER and not adapter)
+    return [TURKISH_FILE] * built_in + [str(adapter)] * bool(adapter)
 
 
 class MertVox:
-    def __init__(self, lang="tr", device=None, exact=False, adapter=None):
+    def __init__(self, lang="en", device=None, exact=False, adapter=None):
         """exact=True blends the full Turkish model from the folder MERTVOX_FULL (see NOTICE) and reproduces tests/reference_tr.wav.
         adapter: your own LoRA file from training/train_mac.py. For Turkish it is added on top of the built-in adapter, for
         other languages it replaces it (the training tool starts from plain VoxCPM2)."""
         from voxcpm import VoxCPM
 
         self.lang = lang = lang.lower().replace("_", "-")
-        folder = _download(MODEL_REPO, "MERTVOX_MODEL", ["base/*", TURKISH_FILE])
+        folder = model_folder()
         base = folder / "base"
         self.model = VoxCPM.from_pretrained(str(base), load_denoiser=False, optimize=False, device=device)
         self.sample_rate = self.model.tts_model.sample_rate
-        language = lang.split("-")[0]
-        if language == "tr" or (language in WITH_ADAPTER and not adapter):
-            if exact and language == "tr":
+        for file in adapters(lang, adapter):
+            if file == TURKISH_FILE and exact and base_language(lang) == "tr":
                 if not os.environ.get("MERTVOX_FULL"):
                     raise SystemExit("--exact needs the full Turkish model: put its files in a folder and set MERTVOX_FULL=/that/folder (source: NOTICE)")
                 self._blend(base, _download(None, "MERTVOX_FULL", ["model.safetensors"]), TURKISH_SHARE)
             else:
-                self._add(folder / TURKISH_FILE)
-        if adapter:
-            self._add(adapter)
+                self._add(folder / TURKISH_FILE if file == TURKISH_FILE else file)
         self._tune(TEMPERATURE)
 
     @torch.no_grad()
@@ -162,7 +146,7 @@ class MertVox:
         wave = self.model.generate(text=text.strip(), reference_wav_path=str(path), cfg_value=GUIDANCE, inference_timesteps=STEPS)
         wave = np.asarray(wave, np.float32).squeeze()
         self.free()
-        if cleaned if cleaned is not None else self.lang.split("-")[0] != "tr":
+        if cleaned if cleaned is not None else base_language(self.lang) != "tr":
             wave = quiet_pauses(clean(wave, self.sample_rate), self.sample_rate)
         return _trim(wave / (np.abs(wave).max() + 1e-9) * 0.85, self.sample_rate)
 

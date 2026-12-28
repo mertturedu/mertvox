@@ -2,22 +2,15 @@
 
 Text to speech that reads short stories the way a person tells them. **12 languages**, by **Mert Türedü**.
 
-[Listen to the samples](https://mertturedu.github.io/mertvox/) · [Model on Hugging Face](https://huggingface.co/mertturedu/mertvox) · [Try it in Google Colab](https://colab.research.google.com/github/mertturedu/mertvox/blob/main/demo.ipynb) · [Türkçe](README.tr.md)
+[Listen to the samples](https://mertturedu.github.io/mertvox/) · [Model on Hugging Face](https://huggingface.co/mertturedu/mertvox) · [Try it in Google Colab](https://colab.research.google.com/github/mertturedu/mertvox/blob/main/demo.ipynb)
 
-Turkish, English, Spanish, Portuguese, German, French, Italian, Russian, Arabic, Japanese, Chinese and Indonesian each have their own voice, and a second one for sad stories. The Turkish voices and settings were chosen in blind listening tests.
+**Guide in your language:** [English](guides/en.md) · [Türkçe](guides/tr.md) · [Español](guides/es.md) · [Português](guides/pt.md) · [Deutsch](guides/de.md) · [Français](guides/fr.md) · [Italiano](guides/it.md) · [Русский](guides/ru.md) · [العربية](guides/ar.md) · [日本語](guides/ja.md) · [中文](guides/zh.md) · [Bahasa Indonesia](guides/id.md)
 
-## What you need
+## Install
 
-| | |
-|---|---|
-| Computer | Apple Silicon Mac. Tested on an M5 Pro with 24 GB of memory; less memory is not tested. NVIDIA GPUs should work but are **not tested yet**. |
-| Python | 3.10, 3.11 or 3.12 |
-| Download | about 5.7 GB: 5.1 GB of models and 0.6 GB of Python packages (4.5 GB on Linux with NVIDIA) |
-| Account | a free Hugging Face account, to accept the access conditions once |
+You need an Apple Silicon Mac (tested with 24 GB of memory; NVIDIA GPUs should work but are **not tested yet**), Python 3.10-3.12, 5.7 GB of downloads and a free Hugging Face account.
 
-## Install and speak
-
-First open the [model page](https://huggingface.co/mertturedu/mertvox), log in and accept the access conditions. Then:
+Open the [model page](https://huggingface.co/mertturedu/mertvox), log in and accept the access conditions once. Then:
 
 ```bash
 git clone https://github.com/mertturedu/mertvox && cd mertvox
@@ -28,47 +21,44 @@ mertvox check
 
 No Python 3.12? With [uv](https://docs.astral.sh/uv/) run `uv venv --python 3.12 .venv`, activate it, then `uv pip install -e .`. `hf` and `mertvox` work only while `.venv` is active.
 
-`check` downloads the models once, makes a reading and prints `OK`. Then:
+## The studio
 
-```bash
-mertvox say "Anahtarı masada bıraktım. Döndüğümde yerinde yoktu." --takes 3
+Type `mertvox`. Write a text, choose a language and a voice, listen to the takes and keep the best one:
+
+```text
+╭─ ✳ MERTVOX STUDIO ────────────────────────────────────────────────────────────────────╮
+│  Write a text, and it is read aloud. On this computer, free.                          │
+│                                                                                       │
+│  Try:   I still have the tape. Your grandpa's laughing at something, way off camera.  │
+│  Help:  /help    Voices: /voice    Languages: /lang    Leave: /quit                   │
+╰───────────────────────────────────────────────────────────────────────────────────────╯
+
+  English · voice en · 3 takes · /help
+› /lang tr
+› /voice joy
+› Yarın sabah erkenden çıkıyoruz, hava da güzel görünüyor.
+› /play 2
 ```
 
-You get three wav files in `output/`. They differ on purpose: listen and keep the best one.
+The model stays loaded, so the next text starts at once. All commands: `/help`, or the [guide](guides/en.md).
 
-From Python:
+## One command, or Python
+
+```bash
+mertvox say "I still have the tape." --lang en --takes 3
+```
 
 ```python
 import soundfile as sf
 from mertvox import MertVox
 
-engine = MertVox("tr")
-sf.write("story.wav", engine.say("Anahtarı masada bıraktım.", voice="narrator", seed=1), engine.sample_rate)
+engine = MertVox("en")
+sf.write("story.wav", engine.say("I still have the tape.", voice="en", seed=1), engine.sample_rate)
 ```
 
-## Voices
-
-| Name | Style |
-|---|---|
-| `narrator` | sad, close storyteller (default for Turkish) |
-| `chat` | relaxed, talking to a friend |
-| `joy` | cheerful |
-| `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | native speaking style, the default for that language |
-| `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | sad, for quiet stories in that language. New: still a little dull and tired, being improved |
-| `donor` | plain English recording (default for every other language) |
-
-You can also give the path of your own clean 5-15 second wav: `--voice me.wav`. Use only voices you have permission to use.
-
-## Tips for a good reading
-
-- Write the way people speak: short sentences, normal punctuation, one small story.
-- Match the voice to the feeling of the text. This changes the result more than any setting.
-- Make 6 takes for anything important. Drop the ones with odd pauses.
-- Leave the settings alone. They are the ones that won; see [LESSONS.md](LESSONS.md).
+`mertvox voices` lists the 26 voices. A path to your own clean 5-15 second wav also works as a voice. Use only voices you have permission to use.
 
 ## Languages
-
-`mertvox say "I still have the tape." --lang en`
 
 | Language | Status |
 |---|---|
@@ -78,18 +68,19 @@ You can also give the path of your own clean 5-15 second wav: `--voice me.wav`. 
 | Chinese (Mandarin) | own voice; one of three readings was completely right, two broke. Make more takes and check them |
 | 18 more languages of VoxCPM2 | not tested here |
 
-Native speakers are welcome: open an issue and say how it sounds.
+Native speakers are welcome: open an issue and say how it sounds, or correct the guide in your language. The guides were translated by AI.
 
 ## Limits
 
 - It is not at the level of the best commercial voices. In our blind tests one listener called 91 of 250 readings human-like; a leading commercial voice got 36 of 36.
-- Emotion varies from take to take, and some takes pause in the wrong place. A take that is much longer than the others usually has a broken end; the program prints `CHECK` for it.
+- Emotion varies from take to take, and some takes pause in the wrong place. A take that is much longer than the others usually has a broken end; the program says so.
 - One reading is limited to 600 characters, or 300 in Arabic, Japanese, Chinese and similar scripts. Split longer texts at a paragraph.
-- The model adds a soft hiss in some languages. MertVox removes it by default, together with the hum in long pauses. Turkish does not need it. `--no-clean` keeps the raw sound.
+- The model adds a soft hiss in some languages. MertVox removes it by default, together with the hum in long pauses. Turkish does not need it.
+- The sad voices (`en-sad` and so on) are still a little dull and tired. They are being improved.
 
 ## Improve it
 
-[LESSONS.md](LESSONS.md) says what was tried and what failed, so you do not repeat it. [TRAINING.md](TRAINING.md) shows how to train on your own recordings. [AGENTS.md](AGENTS.md) is a step-by-step guide for AI assistants.
+[LESSONS.md](LESSONS.md) says what was tried and what failed, so you do not repeat it. [TRAINING.md](TRAINING.md) shows how to train on your own recordings. [AGENTS.md](AGENTS.md) is a step-by-step guide for AI assistants. Tests: `python -m unittest discover -s tests`.
 
 ## Responsible use
 

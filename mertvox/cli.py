@@ -3,16 +3,18 @@ import sys
 import time
 from pathlib import Path
 
+# The text of tests/reference_tr.wav. It is Turkish, because the settings were tuned in Turkish.
 CHECK_TEXT = ("Babaannemin telefon numarasını hâlâ saklıyorum. Bir anlamı olmadığı için aramıyorum. Geçen gün elim yanlışlıkla "
               "değdi ve telefon bir kez çaldı. Hemen kapattım, ardından kapattığıma pişman oldum.")
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="mertvox", description="Storytelling text to speech in 12 languages.")
-    commands = parser.add_subparsers(dest="command", required=True)
+    parser = argparse.ArgumentParser(prog="mertvox", description="Storytelling text to speech in 12 languages. Without a command it opens the studio.")
+    commands = parser.add_subparsers(dest="command")
+    commands.add_parser("studio", help="write texts, choose voices and listen, in the terminal (default)")
     say = commands.add_parser("say", help="read a text aloud into wav files")
     say.add_argument("text", help='the text, or "-" to read it from standard input')
-    say.add_argument("--lang", default="tr", help="tr, en, es, pt, de, fr, it, ru, ar, ja, zh, id have their own voice; VoxCPM2 knows 30 languages. Default: tr")
+    say.add_argument("--lang", default="en", help="en, tr, es, pt, de, fr, it, ru, ar, ja, zh, id have their own voice; VoxCPM2 knows 30 languages. Default: en")
     say.add_argument("--voice", help="a name from 'mertvox voices', or the path of a wav file you may use. Default: the voice of the language")
     say.add_argument("--adapter", help="your own LoRA file from training/train_mac.py")
     say.add_argument("--takes", type=int, default=3, help="how many readings to make; choose the best by ear. Default: 3")
@@ -25,8 +27,13 @@ def main():
     check.add_argument("--exact", action="store_true", help="for developers: use the full Turkish model in the folder MERTVOX_FULL; identical on the author's Mac")
     args = parser.parse_args()
 
-    from .engine import MertVox, check_input, voices
+    from .catalog import check_input, voices
 
+    if args.command in (None, "studio"):
+        from .studio import Studio
+
+        Studio().run()
+        return
     if args.command == "voices":
         for name, info in voices().items():
             print(f"{name:10} {info['about']}\n{'':10} {info['source']}")
@@ -38,6 +45,9 @@ def main():
         except ValueError as error:
             parser.error(str(error))
     import soundfile as sf
+
+    from .engine import MertVox
+    from .studio import too_long
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -70,9 +80,8 @@ def main():
         sf.write(path, wave, engine.sample_rate)
         lengths[path] = len(wave) / engine.sample_rate
         print(path, flush=True)
-    for path, seconds in lengths.items():
-        if seconds > 1.6 * min(lengths.values()):
-            print(f"CHECK {path}: much longer than the shortest take ({seconds:.0f} s), the end may be broken")
+    for path in too_long(lengths):
+        print(f"CHECK {path}: much longer than the shortest take ({lengths[path]:.0f} s), the end may be broken")
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mertvox"
-version = "0.2.1"
+dynamic = ["version"]
 description = "Storytelling text to speech in 12 languages, built on VoxCPM2"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
@@ -18,6 +18,9 @@ mertvox = "mertvox.cli:main"
 
 [tool.setuptools]
 packages = ["mertvox"]
+
+[tool.setuptools.dynamic]
+version = { attr = "mertvox.__version__" }
 
 [tool.setuptools.package-data]
 mertvox = ["voices/*"]

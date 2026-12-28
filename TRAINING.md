@@ -13,7 +13,7 @@ Be realistic: our own Turkish trainings made **no difference the listener could 
 `data.jsonl`, one recording per line:
 
 ```json
-{"audio": "/data/anna-001.wav", "text": "Kapıyı açtım, kimse yoktu.", "speaker": "anna", "test": false}
+{"audio": "/data/anna-001.wav", "text": "I opened the door, and nobody was there.", "speaker": "anna", "test": false}
 ```
 
 ## 2. Train

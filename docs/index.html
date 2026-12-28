@@ -72,8 +72,9 @@ cd mertvox
 python3.12 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -e .
 hf auth login
-mertvox check</pre>
-<p><a data-t="guide" href="https://github.com/mertturedu/mertvox"></a> · <bdi>5.7 GB · Apple Silicon Mac</bdi></p>
+mertvox check
+mertvox</pre>
+<p><a data-t="guide" id="guide" href="https://github.com/mertturedu/mertvox/blob/main/guides/en.md"></a> · <bdi>5.7 GB · Apple Silicon Mac</bdi></p>
 <footer class="soft" lang="en" dir="ltr">
 <p>Built on <a href="https://huggingface.co/openbmb/VoxCPM2">VoxCPM2</a> by OpenBMB (Apache-2.0). All sources, of the models and the voices, are in <a href="https://github.com/mertturedu/mertvox/blob/main/NOTICE">NOTICE</a>. The samples were chosen from several takes; the Turkish ones use the full weights of the Turkish adapter.</p>
 <p>Apache-2.0, copyright 2026 Mert Türedü.</p>
@@ -98,6 +99,7 @@ function show(l) {
     q.textContent = s.t; a.controls = true; a.preload = 'none'; a.src = 'samples/' + s.f; a.setAttribute('aria-label', s.t.slice(0, 60)); f.append(q, a); return f;
   }));
   $('voice').replaceChildren(new Option(d.auto, ''), ...(l === 'tr' ? ['chat', 'joy'] : [`${l}-sad`]).map(v => new Option(v, v)));
+  $('guide').href = `https://github.com/mertturedu/mertvox/blob/main/guides/${l}.md`;
   if (!edited) $('text').value = d.samples[0].t;
   command();
 }
