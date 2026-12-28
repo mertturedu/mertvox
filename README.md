@@ -97,4 +97,4 @@ Do not imitate a real person without permission. Tell your listeners that the vo
 
 ## Credits and licence
 
-Apache-2.0, copyright 2026 Mert Türedü. MertVox builds on [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) by OpenBMB and, for Turkish, English, Portuguese, French and Italian, on the [Trendyol-TTS](https://huggingface.co/Trendyol/Trendyol-TTS) adapter at strength 0.3. These and the voice recordings are credited in [NOTICE](NOTICE); keep that file when you share your version. Trendyol describes its model as a research release trained on a private dataset, so check that it fits your use.
+Apache-2.0, copyright 2026 Mert Türedü. MertVox builds on [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) by OpenBMB and, for Turkish, English, Portuguese, French and Italian, on a third-party Turkish adapter at strength 0.3. These and the voice recordings are credited in [NOTICE](NOTICE); keep that file when you share your version, and read it before you decide whether the adapter fits your use.

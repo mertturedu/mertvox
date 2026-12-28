@@ -83,4 +83,4 @@ Kendi temiz, 5-15 saniyelik kaydını da verebilirsin: `--voice ben.wav`. Yalnı
 
 İzin almadan gerçek birinin sesini taklit etme. Dinleyene sesin yapay zekâyla üretildiğini söyle.
 
-Apache-2.0, telif 2026 Mert Türedü. MertVox, OpenBMB'nin [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) modeli ile Türkçe, İngilizce, Portekizce, Fransızca ve İtalyancada 0,3 güçle [Trendyol-TTS](https://huggingface.co/Trendyol/Trendyol-TTS) eki üzerine kuruludur. Bunlar ve ses kayıtları [NOTICE](NOTICE) dosyasında; kendi sürümünü paylaşırken bu dosyayı koru. Trendyol, modelini özel bir veriyle eğitilmiş araştırma yayını olarak tanıtıyor; kullanımına uygun mu, denetle.
+Apache-2.0, telif 2026 Mert Türedü. MertVox, OpenBMB'nin [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) modeli ile Türkçe, İngilizce, Portekizce, Fransızca ve İtalyancada 0,3 güçle kullanılan, başkasına ait bir Türkçe ek üzerine kuruludur. Bunların ve ses kayıtlarının kaynakları [NOTICE](NOTICE) dosyasında; kendi sürümünü paylaşırken bu dosyayı koru ve ekin kullanımına uygun olup olmadığına oradan bak.

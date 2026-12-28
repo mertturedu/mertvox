@@ -1,6 +1,6 @@
-"""MertVox: a tuned recipe on top of VoxCPM2 and Trendyol-TTS.
+"""MertVox: a tuned recipe on top of VoxCPM2 and a Turkish adapter (sources: NOTICE).
 
-Turkish weights = VoxCPM2 + 0.3 * Trendyol-TTS adapter, one 145 MB file. English, Portuguese, French and Italian use the
+Turkish weights = VoxCPM2 + 0.3 * adapter, one 145 MB file. English, Portuguese, French and Italian use the
 same adapter with their own voices (those readings were rated good with it); the other languages use plain VoxCPM2.
 The defaults below were chosen by blind listening. Change one thing at a time and compare by ear (see LESSONS.md).
 """
@@ -15,7 +15,6 @@ from .clean import clean, quiet_pauses
 
 MODEL_REPO = "mertturedu/mertvox"  # one download: base/ (VoxCPM2, unchanged) + the Turkish adapter
 TURKISH_FILE = "mertvox-turkish.safetensors"
-FULL_REPO = "Trendyol/Trendyol-TTS"  # only for exact=True
 TURKISH_SHARE = 0.3  # 1.0 turned the female voice male in our tests
 WITH_ADAPTER = {"tr", "en", "pt", "fr", "it"}
 CACHE = 1024  # tokens; also part of the tuned recipe (another size gives other takes)
@@ -70,7 +69,7 @@ def check_input(text, lang="tr", voice=None):
 
 class MertVox:
     def __init__(self, lang="tr", device=None, exact=False, adapter=None):
-        """exact=True blends the full Trendyol-TTS model (5 GB more to download) and reproduces tests/reference_tr.wav.
+        """exact=True blends the full Turkish model from the folder MERTVOX_FULL (see NOTICE) and reproduces tests/reference_tr.wav.
         adapter: your own LoRA file from training/train_mac.py. For Turkish it is added on top of the built-in adapter, for
         other languages it replaces it (the training tool starts from plain VoxCPM2)."""
         from voxcpm import VoxCPM
@@ -83,7 +82,9 @@ class MertVox:
         language = lang.split("-")[0]
         if language == "tr" or (language in WITH_ADAPTER and not adapter):
             if exact and language == "tr":
-                self._blend(base, _download(FULL_REPO, "MERTVOX_FULL", ["model.safetensors"]), TURKISH_SHARE)
+                if not os.environ.get("MERTVOX_FULL"):
+                    raise SystemExit("--exact needs the full Turkish model: put its files in a folder and set MERTVOX_FULL=/that/folder (source: NOTICE)")
+                self._blend(base, _download(None, "MERTVOX_FULL", ["model.safetensors"]), TURKISH_SHARE)
             else:
                 self._add(folder / TURKISH_FILE)
         if adapter:

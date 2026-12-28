@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mertvox"
-version = "0.2.0"
-description = "Storytelling text to speech in 12 languages, built on VoxCPM2 and Trendyol-TTS"
+version = "0.2.1"
+description = "Storytelling text to speech in 12 languages, built on VoxCPM2"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
 license = "Apache-2.0"

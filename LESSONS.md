@@ -37,7 +37,7 @@ What we learned while tuning MertVox for Turkish, December 2026. The judge was *
 - **Tiny numeric changes give another take.** Solver rounding, cache size and weight precision each change the reading, like a new seed. That does not make it better or worse. Do not judge a change by one take.
 - **16-bit attention on Apple GPUs.** With PyTorch 2.9.1, `is_causal=True`, 16-bit weights and gradients off, attention was wrong by 36-55 %. An explicit mask fixes it (see `training/train_mac.py`). Speech is made in float32 and is not affected.
 - **PyTorch is pinned to 2.9.1.** With 2.16.0 VoxCPM 2.0.3 does not start (`torch.jit.script` is missing).
-- **The small adapter is close to the full model.** Adapter and full Trendyol weights differ by about 7 % of the change, through rounding. In 8 readings each, both had all words right; 6 and 2 passed our pause check. That is too few to call one better.
+- **The small adapter is close to the full model.** Adapter and full weights differ by about 7 % of the change, through rounding. In 8 readings each, both had all words right; 6 and 2 passed our pause check. That is too few to call one better.
 
 ## How to test a change
 

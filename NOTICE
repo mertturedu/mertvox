@@ -7,7 +7,8 @@ Models
 - VoxCPM2, OpenBMB, Apache-2.0: https://huggingface.co/openbmb/VoxCPM2
   The model repository holds an unchanged copy in base/, with its licence.
 - Trendyol-TTS, Trendyol, MIT: https://huggingface.co/Trendyol/Trendyol-TTS
-  mertvox-turkish.safetensors is its LoRA adapter with the strength changed to 0.3.
+  mertvox-turkish.safetensors is its LoRA adapter with the strength changed to 0.3. Its authors describe it as a research release trained
+  on a private dataset: check that it fits your use.
 
 Built-in voices (made with voice conversion; changed from the originals)
 - narrator, joy: speaking style from recordings by Leyla Tekül, Storybooks Canada, CC BY

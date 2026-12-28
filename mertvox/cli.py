@@ -8,7 +8,7 @@ CHECK_TEXT = ("Babaannemin telefon numarasını hâlâ saklıyorum. Bir anlamı 
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="mertvox", description="Storytelling text to speech (VoxCPM2 + Trendyol-TTS recipe).")
+    parser = argparse.ArgumentParser(prog="mertvox", description="Storytelling text to speech in 12 languages.")
     commands = parser.add_subparsers(dest="command", required=True)
     say = commands.add_parser("say", help="read a text aloud into wav files")
     say.add_argument("text", help='the text, or "-" to read it from standard input')
@@ -22,7 +22,7 @@ def main():
     commands.add_parser("voices", help="list the built-in voices")
     check = commands.add_parser("check", help="make the reference reading and compare it: is the installation right?")
     check.add_argument("--out", default="output")
-    check.add_argument("--exact", action="store_true", help="use the full Trendyol-TTS model (5 GB more); identical on the author's Mac")
+    check.add_argument("--exact", action="store_true", help="for developers: use the full Turkish model in the folder MERTVOX_FULL; identical on the author's Mac")
     args = parser.parse_args()
 
     from .engine import MertVox, check_input, voices
