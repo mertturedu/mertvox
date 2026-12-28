@@ -1,6 +1,7 @@
 """MertVox: a tuned recipe on top of VoxCPM2 and Trendyol-TTS.
 
-Turkish weights = VoxCPM2 + 0.3 * Trendyol-TTS adapter, one 145 MB file. Other languages use plain VoxCPM2.
+Turkish weights = VoxCPM2 + 0.3 * Trendyol-TTS adapter, one 145 MB file. English, Portuguese, French and Italian use the
+same adapter with their own voices (those readings were rated good with it); the other languages use plain VoxCPM2.
 The defaults below were chosen by blind listening. Change one thing at a time and compare by ear (see LESSONS.md).
 """
 import json
@@ -10,12 +11,17 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from .clean import clean, quiet_pauses
+
 MODEL_REPO = "mertturedu/mertvox"  # one download: base/ (VoxCPM2, unchanged) + the Turkish adapter
 TURKISH_FILE = "mertvox-turkish.safetensors"
 FULL_REPO = "Trendyol/Trendyol-TTS"  # only for exact=True
 TURKISH_SHARE = 0.3  # 1.0 turned the female voice male in our tests
+WITH_ADAPTER = {"tr", "en", "pt", "fr", "it"}
 CACHE = 1024  # tokens; also part of the tuned recipe (another size gives other takes)
-MAX_CHARACTERS = 1200
+LANGUAGES = "tr en es pt de fr it ru ar ja zh id my da nl fi el he hi km ko lo ms no pl sw sv tl th vi".split()
+# Text, reference and speech share the cache, about 100 seconds of speech at most. Characters per second differ by language.
+MAX_CHARACTERS, MAX_BY_LANGUAGE = 600, dict.fromkeys(("ar", "he", "hi", "th", "ja", "zh", "ko"), 300)
 GUIDANCE, STEPS, TEMPERATURE = 1.5, 10, 0.8
 VOICES = Path(__file__).parent / "voices"
 
@@ -27,7 +33,11 @@ def voices():
 def _download(repo, env, files=None):
     """Local folder from the environment variable `env`, else the Hugging Face cache (downloads once, resumes)."""
     if os.environ.get(env):
-        return Path(os.environ[env])
+        folder = Path(os.environ[env])
+        missing = [name for name in files or [] if not list(folder.glob(name))]
+        if missing:
+            raise SystemExit(f"{env}={folder} is not a complete model folder; missing: {', '.join(missing)}")
+        return folder
     from huggingface_hub import snapshot_download
     from huggingface_hub.errors import GatedRepoError, LocalEntryNotFoundError
 
@@ -35,24 +45,44 @@ def _download(repo, env, files=None):
         return Path(snapshot_download(repo, allow_patterns=files))
     except (GatedRepoError, LocalEntryNotFoundError) as error:
         if isinstance(error, LocalEntryNotFoundError) and not isinstance(error.__cause__, GatedRepoError):
-            raise
-        raise SystemExit(f"ACCESS NEEDED: 1) open https://huggingface.co/{repo} , log in and accept the access request  "
+            raise SystemExit("NO CONNECTION to huggingface.co and the model is not on this computer yet. Check the internet "
+                             "connection and run the same command again; a stopped download continues.") from None
+        raise SystemExit(f"ACCESS NEEDED: 1) open https://huggingface.co/{repo} , log in and accept the access conditions  "
                          "2) run: hf auth login  3) run the same command again") from None
+
+
+def check_input(text, lang="tr", voice=None):
+    """Raise ValueError for a wrong language, voice or text, before anything is downloaded. Returns the path of the voice."""
+    language = lang.lower().replace("_", "-").split("-")[0]
+    if language not in LANGUAGES:
+        raise ValueError(f"unknown language '{lang}'; use one of {', '.join(LANGUAGES)}")
+    voice = voice or ("narrator" if language == "tr" else language if language in voices() else "donor")
+    path = VOICES / f"{voice}.wav" if voice in voices() else Path(voice)
+    if not path.is_file():
+        raise ValueError(f"unknown voice '{voice}'; use one of {', '.join(voices())} or the path of a wav file")
+    if not text.strip():
+        raise ValueError("the text is empty")
+    limit = MAX_BY_LANGUAGE.get(language, MAX_CHARACTERS)
+    if len(text) > limit:
+        raise ValueError(f"the text has {len(text)} characters, the limit for this language is {limit}: split it at a paragraph")
+    return path
 
 
 class MertVox:
     def __init__(self, lang="tr", device=None, exact=False, adapter=None):
         """exact=True blends the full Trendyol-TTS model (5 GB more to download) and reproduces tests/reference_tr.wav.
-        adapter: your own LoRA file from training/train_mac.py, added on top."""
+        adapter: your own LoRA file from training/train_mac.py. For Turkish it is added on top of the built-in adapter, for
+        other languages it replaces it (the training tool starts from plain VoxCPM2)."""
         from voxcpm import VoxCPM
 
-        self.lang = lang
+        self.lang = lang = lang.lower().replace("_", "-")
         folder = _download(MODEL_REPO, "MERTVOX_MODEL", ["base/*", TURKISH_FILE])
         base = folder / "base"
         self.model = VoxCPM.from_pretrained(str(base), load_denoiser=False, optimize=False, device=device)
         self.sample_rate = self.model.tts_model.sample_rate
-        if lang.split("-")[0] == "tr":
-            if exact:
+        language = lang.split("-")[0]
+        if language == "tr" or (language in WITH_ADAPTER and not adapter):
+            if exact and language == "tr":
                 self._blend(base, _download(FULL_REPO, "MERTVOX_FULL", ["model.safetensors"]), TURKISH_SHARE)
             else:
                 self._add(folder / TURKISH_FILE)
@@ -118,26 +148,21 @@ class MertVox:
         elif torch.cuda.is_available():
             torch.cuda.empty_cache()
 
-    def say(self, text, voice=None, seed=1):
+    def say(self, text, voice=None, seed=1, cleaned=None):
         """Read the whole text in one pass and return a mono float32 array at `self.sample_rate`.
 
         `voice`: a name from voices(), or the path of a clean 5-15 s recording you have permission to use.
         The same text sounds different with every seed: make several takes and choose by ear.
+        `cleaned`: remove the hiss the model adds (clean.py). Default: on, except for Turkish, which does not need it.
         """
-        language = self.lang.split("-")[0]
-        voice = voice or ("narrator" if language == "tr" else language if language in voices() else "donor")
-        path = VOICES / f"{voice}.wav" if voice in voices() else Path(voice)
-        if not path.exists():
-            raise FileNotFoundError(f"unknown voice '{voice}'; use one of {', '.join(voices())} or the path of a wav file")
-        if not text.strip():
-            raise ValueError("the text is empty")
-        if len(text) > MAX_CHARACTERS:
-            raise ValueError(f"the text has {len(text)} characters, the limit is {MAX_CHARACTERS}: split it at a paragraph")
+        path = check_input(text, self.lang, voice)
         torch.manual_seed(seed)
         np.random.seed(seed)
         wave = self.model.generate(text=text.strip(), reference_wav_path=str(path), cfg_value=GUIDANCE, inference_timesteps=STEPS)
         wave = np.asarray(wave, np.float32).squeeze()
         self.free()
+        if cleaned if cleaned is not None else self.lang.split("-")[0] != "tr":
+            wave = quiet_pauses(clean(wave, self.sample_rate), self.sample_rate)
         return _trim(wave / (np.abs(wave).max() + 1e-9) * 0.85, self.sample_rate)
 
 

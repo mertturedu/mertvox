@@ -22,32 +22,32 @@
   "en": {
     "about": "Native speaking style, English. Default for \"en\".",
     "made_for": "en",
-    "source": "Speaking style: Bridget Gaige, LibriVox, public domain. Pitch and voice colour changed."
+    "source": "Speaking style: Amanda Friday, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
   },
   "es": {
     "about": "Native speaking style, Spanish (Latin America). Default for \"es\".",
     "made_for": "es",
-    "source": "Speaking style: Claudia Hernández, LibriVox, public domain. Pitch and voice colour changed."
+    "source": "Speaking style: Joyfull (Claudia Barrett), LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
   },
   "pt": {
     "about": "Native speaking style, Portuguese (Brazil). Default for \"pt\".",
     "made_for": "pt",
-    "source": "Speaking style: Leni, LibriVox, public domain. Pitch and voice colour changed."
+    "source": "Speaking style: deni, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
   },
   "de": {
     "about": "Native speaking style, German. Default for \"de\".",
     "made_for": "de",
-    "source": "Speaking style: Christian Al-Kadi, LibriVox, public domain. Pitch and voice colour changed."
+    "source": "Speaking style: Elli, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
   },
   "fr": {
     "about": "Native speaking style, French. Default for \"fr\".",
     "made_for": "fr",
-    "source": "Speaking style: severinelec, LibriVox, public domain. Pitch and voice colour changed."
+    "source": "Speaking style: Bidou, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
   },
   "it": {
     "about": "Native speaking style, Italian. Default for \"it\".",
     "made_for": "it",
-    "source": "Speaking style: Simona, LibriVox, public domain. Pitch and voice colour changed."
+    "source": "Speaking style: Simona, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
   },
   "ru": {
     "about": "Native speaking style, Russian. Default for \"ru\".",
@@ -55,23 +55,78 @@
     "source": "Speaking style: Anna Sosnovskaya, LibriVox, public domain. Pitch and voice colour changed."
   },
   "ar": {
-    "about": "Native speaking style, Arabic (Egyptian text, Jordanian speaker). Default for \"ar\".",
+    "about": "Native speaking style, Arabic (Jordanian speaker). Default for \"ar\".",
     "made_for": "ar",
-    "source": "Speaking style: Jordanian Arabic Acoustic Dataset, Mohammad Abuoudeh, doi 10.17632/v9n7g7ns49.1, CC BY 4.0. Pitch and voice colour changed."
+    "source": "Speaking style: Jordanian Arabic Acoustic Dataset, Mohammad Abuoudeh, doi 10.17632/v9n7g7ns49.1, CC BY 4.0. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
   },
   "ja": {
     "about": "Native speaking style, Japanese. Default for \"ja\".",
     "made_for": "ja",
-    "source": "Speaking style: ekzemplaro, LibriVox, public domain. Pitch and voice colour changed."
+    "source": "Speaking style: tibimama, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
   },
   "zh": {
     "about": "Native speaking style, Chinese (Mandarin). Default for \"zh\".",
     "made_for": "zh",
-    "source": "Speaking style: tsomingliu, LibriVox, public domain. Pitch and voice colour changed."
+    "source": "Speaking style: Zhuo Sun, Storybooks Canada / African Storybook, CC BY 4.0. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
   },
   "id": {
     "about": "Native speaking style, Indonesian. Default for \"id\".",
     "made_for": "id",
-    "source": "Speaking style: Elvy Liu, LibriVox, public domain. Pitch and voice colour changed."
+    "source": "Speaking style: Indonesian Emotional Speech, Amalia, Tanaka, Lydia, Rangkuti, doi 10.17632/d65tc8fwcg.1, CC BY 4.0. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
+  },
+  "en-sad": {
+    "about": "Sad, for quiet stories, English.",
+    "made_for": "en",
+    "source": "Speaking style: Kirsten Wever, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
+  },
+  "es-sad": {
+    "about": "Sad, for quiet stories, Spanish (Latin America).",
+    "made_for": "es",
+    "source": "Speaking style: Gabriela Cowan, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
+  },
+  "pt-sad": {
+    "about": "Sad, for quiet stories, Portuguese (Brazil).",
+    "made_for": "pt",
+    "source": "Speaking style: luciagug, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
+  },
+  "de-sad": {
+    "about": "Sad, for quiet stories, German.",
+    "made_for": "de",
+    "source": "Speaking style: Claus Misfeldt, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
+  },
+  "fr-sad": {
+    "about": "Sad, for quiet stories, French.",
+    "made_for": "fr",
+    "source": "Speaking style: Bidou, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
+  },
+  "it-sad": {
+    "about": "Sad, for quiet stories, Italian.",
+    "made_for": "it",
+    "source": "Speaking style: Riccardo Fasol, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
+  },
+  "ru-sad": {
+    "about": "Sad, for quiet stories, Russian.",
+    "made_for": "ru",
+    "source": "Speaking style: Luiza Karimova, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
+  },
+  "ar-sad": {
+    "about": "Sad, for quiet stories, Arabic.",
+    "made_for": "ar",
+    "source": "Speaking style: Nouh Touil, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
+  },
+  "ja-sad": {
+    "about": "Sad, for quiet stories, Japanese.",
+    "made_for": "ja",
+    "source": "Speaking style: piezke, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
+  },
+  "zh-sad": {
+    "about": "Sad, for quiet stories, Chinese (Mandarin).",
+    "made_for": "zh",
+    "source": "Speaking style: Tina Ding, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
+  },
+  "id-sad": {
+    "about": "Sad, for quiet stories, Indonesian.",
+    "made_for": "id",
+    "source": "Speaking style: INESCO Dataset, Anggrayni, Hatta, Arifianto, Wirawan, Sarwono, doi 10.17632/hzrznx3xs5.1, CC BY 4.0. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
   }
 }

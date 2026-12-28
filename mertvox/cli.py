@@ -18,18 +18,25 @@ def main():
     say.add_argument("--takes", type=int, default=3, help="how many readings to make; choose the best by ear. Default: 3")
     say.add_argument("--seed", type=int, default=1, help="seed of the first reading. Default: 1")
     say.add_argument("--out", default="output", help="folder for the wav files. Default: output")
+    say.add_argument("--no-clean", action="store_true", help="keep the raw sound of the model (the cleaner is off for Turkish anyway)")
     commands.add_parser("voices", help="list the built-in voices")
     check = commands.add_parser("check", help="make the reference reading and compare it: is the installation right?")
     check.add_argument("--out", default="output")
     check.add_argument("--exact", action="store_true", help="use the full Trendyol-TTS model (5 GB more); identical on the author's Mac")
     args = parser.parse_args()
 
-    from .engine import MertVox, voices
+    from .engine import MertVox, check_input, voices
 
     if args.command == "voices":
         for name, info in voices().items():
             print(f"{name:10} {info['about']}\n{'':10} {info['source']}")
         return
+    if args.command == "say":
+        text = sys.stdin.read() if args.text == "-" else args.text
+        try:
+            check_input(text, args.lang, args.voice)
+        except ValueError as error:
+            parser.error(str(error))
     import soundfile as sf
 
     out = Path(args.out)
@@ -49,16 +56,23 @@ def main():
             if abs(len(wave) - len(expected)) < 2400 and np.corrcoef(wave[:n], expected[:n])[0, 1] > 0.99:
                 print(f"OK identical to the reference ({seconds:.1f} s, took {time.time() - started:.0f} s)")
                 return
+        else:
+            print(f"reference file not found ({reference}), so the reading was not compared; run this from a clone of the repository")
         good = 10 < seconds < 26
         print(f"{'OK' if good else 'FAILED'} {seconds:.1f} s of speech, not identical to the reference. "
               f"{'This is normal without --exact, and on another GPU or PyTorch version.' if good else 'Expected 10-26 s.'} Listen to {out / 'check.wav'}")
         sys.exit(0 if good else 1)
-    text = sys.stdin.read() if args.text == "-" else args.text
     engine = MertVox(args.lang, adapter=args.adapter)
+    lengths = {}
     for seed in range(args.seed, args.seed + args.takes):
         path = out / f"{args.lang}-{Path(args.voice).stem if args.voice else 'default'}-{seed}.wav"
-        sf.write(path, engine.say(text, args.voice, seed), engine.sample_rate)
+        wave = engine.say(text, args.voice, seed, cleaned=False if args.no_clean else None)
+        sf.write(path, wave, engine.sample_rate)
+        lengths[path] = len(wave) / engine.sample_rate
         print(path, flush=True)
+    for path, seconds in lengths.items():
+        if seconds > 1.6 * min(lengths.values()):
+            print(f"CHECK {path}: much longer than the shortest take ({seconds:.0f} s), the end may be broken")
 
 
 if __name__ == "__main__":

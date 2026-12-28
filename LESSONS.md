@@ -9,6 +9,8 @@ What we learned while tuning MertVox for Turkish, December 2026. The judge was *
 | Match the reference voice to the feeling of the text. | The biggest step: 6 of 8 readings human-like and 6 of 8 emotional in one round. |
 | Use a lively Turkish speaking style and convert it to a clean voice. | 7 of 10 human-like with converted lively references; 0 of 2 with the plain donor voice in the round before. |
 | Give every language a reference from a native reader. | Words were right in 11 languages. In Chinese two of seven voices gave long broken noise, in Arabic and Italian one of two: always check the words. |
+| Take the reference from the saddest passage of a reader, not from any lively one. | Software measure, not a listener: 0 is neutral, 1 an actor's sad reading. English went from -0.04 to 0.65 on average, Italian from -0.09 to 0.56. German, Chinese, Indonesian and Japanese did not improve. |
+| Turn the treble of the reference down (14 dB above 6 kHz) when the readings hiss. | The listener heard hiss in most sad readings before and none after, but found them a little dull. The hiss follows the reference. |
 | Read the whole text in one pass. | Joined sentences sounded like different speakers. |
 | Temperature 0.8, guidance 1.5, 10 steps. | Kept as the winner over many rounds. |
 | Normal punctuation. | 4 of 6, against 2 of 6 with the commas removed. |
@@ -25,6 +27,7 @@ What we learned while tuning MertVox for Turkish, December 2026. The judge was *
 | Longer reference recordings | 1 of 4 |
 | Fine-tuning on Turkish audiobooks | 1 of 4 |
 | Training on the listener's ratings | no better than chance (0.500) |
+| Giving the transcript of the reference as well | less sad on average, and half of the Chinese readings broke |
 | Adding breaths | did not raise the ratings |
 | Shortening pauses a lot | sounds rushed; stay under about 15 % |
 | Automatic scores for "human-like" | none separated good readings from bad ones; the ear decides |

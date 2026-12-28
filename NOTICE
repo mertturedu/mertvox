@@ -15,15 +15,29 @@ Built-in voices (made with voice conversion; changed from the originals)
 - voice colour of all four: donor f179, CC0
 - voice conversion: LAION HVC, CC BY 4.0
 
-Language voices (speaking style from these recordings; pitch and voice colour changed)
-- en: Bridget Gaige, LibriVox, public domain
-- es: Claudia Hernández, LibriVox, public domain
-- pt: Leni, LibriVox, public domain
-- de: Christian Al-Kadi, LibriVox, public domain
-- fr: severinelec, LibriVox, public domain
+Language voices (speaking style from these recordings; pitch and voice colour changed with LAION HVC and donor f179,
+except ru, which was changed another way)
+- en: Amanda Friday, LibriVox, public domain
+- es: Joyfull (Claudia Barrett), LibriVox, public domain
+- pt: deni, LibriVox, public domain
+- de: Elli, LibriVox, public domain
+- fr: Bidou, LibriVox, public domain
 - it: Simona, LibriVox, public domain
 - ru: Anna Sosnovskaya, LibriVox, public domain
 - ar: Jordanian Arabic Acoustic Dataset, Mohammad Abuoudeh, doi 10.17632/v9n7g7ns49.1, CC BY 4.0
-- ja: ekzemplaro, LibriVox, public domain
-- zh: tsomingliu, LibriVox, public domain
-- id: Elvy Liu, LibriVox, public domain
+- ja: tibimama, LibriVox, public domain
+- zh: Zhuo Sun, Storybooks Canada / African Storybook, CC BY 4.0
+- id: Indonesian Emotional Speech, Amalia, Tanaka, Lydia, Rangkuti, doi 10.17632/d65tc8fwcg.1, CC BY 4.0
+
+Sad voices, LANGUAGE-sad (same method)
+- en-sad: Kirsten Wever, LibriVox, public domain
+- es-sad: Gabriela Cowan, LibriVox, public domain
+- pt-sad: luciagug, LibriVox, public domain
+- de-sad: Claus Misfeldt, LibriVox, public domain
+- fr-sad: Bidou, LibriVox, public domain
+- it-sad: Riccardo Fasol, LibriVox, public domain
+- ru-sad: Luiza Karimova, LibriVox, public domain
+- ar-sad: Nouh Touil, LibriVox, public domain
+- ja-sad: piezke, LibriVox, public domain
+- zh-sad: Tina Ding, LibriVox, public domain
+- id-sad: INESCO Dataset, Anggrayni, Hatta, Arifianto, Wirawan, Sarwono, doi 10.17632/hzrznx3xs5.1, CC BY 4.0

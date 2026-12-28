@@ -31,4 +31,4 @@ mertvox say "TEXT" --adapter trained/my-voice/step-600.safetensors --takes 6
 mertvox say "TEXT" --takes 6 --out output-without
 ```
 
-Your adapter is added on top of the Turkish one. Listen to both without knowing which is which. A lower loss alone proves nothing.
+For Turkish your adapter is added on top of the built-in one; for every other language it replaces it. Listen to both without knowing which is which. A lower loss alone proves nothing.
