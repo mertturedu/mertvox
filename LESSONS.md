@@ -26,6 +26,7 @@ What we learned while tuning MertVox for Turkish, December 2026. The judge was *
 | Rewriting the text into very casual speech | 0 of 4 |
 | Longer reference recordings | 1 of 4 |
 | Fine-tuning on Turkish audiobooks | 1 of 4 |
+| Fine-tuning on emotional speech, with and without the feeling written before the text | Software measures, not a listener. In three runs the test loss fell by only 0.2-0.3 %. After the largest one (54 hours, 12 languages) "very surprised" was not livelier than "flat" and 14 of 24 Turkish readings had a fault, against 5 of 24 before. The weights were not published. |
 | Training on the listener's ratings | no better than chance (0.500) |
 | Giving the transcript of the reference as well | less sad on average, and half of the Chinese readings broke |
 | Adding breaths | did not raise the ratings |
@@ -39,6 +40,8 @@ What we learned while tuning MertVox for Turkish, December 2026. The judge was *
 - **PyTorch is pinned to 2.9.1.** With 2.16.0 VoxCPM 2.0.3 does not start (`torch.jit.script` is missing).
 - **The small adapter is close to the full model.** Adapter and full weights differ by about 7 % of the change, through rounding. In 8 readings each, both had all words right; 6 and 2 passed our pause check. That is too few to call one better.
 
+- **A 16-bit loss hides slow progress.** `training/train_mac.py` used a 16-bit mask, so the loss was rounded to steps of 0.004 and a slow run looked as if it had stopped. The mask is now float32. Runs made with the older script may have been ended too early.
+
 ## How to test a change
 
 1. Change one thing. Keep the current settings as the comparison.
@@ -49,4 +52,4 @@ What we learned while tuning MertVox for Turkish, December 2026. The judge was *
 
 ## Open problems
 
-Emotion on demand, the same quality on every text, real tests on NVIDIA GPUs, and ratings by native speakers of other languages. The most promising next step is training on emotional Turkish conversation recorded with permission.
+Emotion on demand, the same quality on every text, real tests on NVIDIA GPUs, and ratings by native speakers of other languages. Training on emotional speech did not solve the first one for us. We now work on the text and on the tone of single words.

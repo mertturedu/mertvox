@@ -151,7 +151,8 @@ def loss(items, progress=0.0):  # same as VoxCPM2Model.forward, but skips positi
     right = shift(m.residual_lm(inputs_embeds=m.fusion_concat_proj(torch.cat((h, am * fe), -1)), is_causal=True)[0].to(HALF))
     mu = torch.cat((m.lm_to_dit_proj(left[target]), m.res_to_dit_proj(right[target])), -1)
     goal, before = audio[target].transpose(1, 2).contiguous(), shift(audio)[target].transpose(1, 2).contiguous()
-    speech = m.feat_decoder.compute_loss(goal, mu, cond=before, tgt_mask=torch.ones(len(goal), 1, PATCH, device=DEVICE, dtype=HALF), progress=progress)
+    # The mask stays in float32: with a 16-bit mask the loss is rounded to steps of 0.004, which hides slow progress.
+    speech = m.feat_decoder.compute_loss(goal, mu, cond=before, tgt_mask=torch.ones(len(goal), 1, PATCH, device=DEVICE), progress=progress)
     return speech, F.cross_entropy(m.stop_head(m.stop_actn(m.stop_proj(left[target]))).float(), label[target])
 
 
@@ -168,7 +169,7 @@ def evaluate():  # same recordings, references and noise every time, so the step
     m.train()
     torch.set_rng_state(state[0])
     torch.mps.set_rng_state(state[1])
-    return round(sum(values) / len(values), 4)
+    return round(sum(values) / len(values), 5)
 
 
 weights = [q for q in m.parameters() if q.requires_grad]
