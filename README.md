@@ -56,7 +56,7 @@ engine = MertVox("en")
 sf.write("story.wav", engine.say("I still have the tape.", voice="en", seed=1), engine.sample_rate)
 ```
 
-`mertvox voices` lists the 26 voices. A path to your own clean 5-15 second wav also works as a voice. Use only voices you have permission to use.
+`mertvox voices` lists the 27 voices. A path to your own clean 5-15 second wav also works as a voice. Use only voices you have permission to use.
 
 ## Languages
 
@@ -76,6 +76,7 @@ Native speakers are welcome: open an issue and say how it sounds, or correct the
 - Emotion varies from take to take, and some takes pause in the wrong place. A take that is much longer than the others usually has a broken end; the program says so.
 - One reading is limited to 600 characters, or 300 in Arabic, Japanese, Chinese and similar scripts. Split longer texts at a paragraph.
 - The model adds a soft hiss in some languages. MertVox removes it by default, together with the hum in long pauses. Turkish does not need it.
+- `varen`, the first male voice, is new and for Turkish. Software found every word right in 20 of 20 readings of two texts; on a third text one of three readings was rough and lost a word. No listener has rated it yet.
 - The sad voices (`en-sad` and so on) are still a little dull and tired. They are being improved.
 
 ## Improve it

@@ -69,6 +69,7 @@ Perintah diawali dengan `/`:
 | `narrator` | bahasa Turki, pencerita yang sedih dan akrab |
 | `chat` | bahasa Turki, santai, seperti mengobrol dengan teman |
 | `joy` | bahasa Turki, ceria |
+| `varen` | bahasa Turki, suara pria yang dalam dan tenang; baru |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | gaya bicara penutur asli; dipilih otomatis sesuai bahasa |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | sedih, untuk cerita yang tenang; masih baru dan agak teredam |
 | `donor` | rekaman bahasa Inggris biasa, dipakai untuk semua bahasa lain |

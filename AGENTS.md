@@ -23,7 +23,7 @@ With uv instead: `uv venv --python 3.12 .venv && source .venv/bin/activate && uv
 
 Activate `.venv` in every new shell, or call `.venv/bin/mertvox`.
 
-Expect: 26 voices: `narrator`, `chat`, `joy`, `donor`, and two for each of `en es pt de fr it ru ar ja zh id`: the default (`en`) and the sad one (`en-sad`).
+Expect: 27 voices: `narrator`, `chat`, `joy`, `varen`, `donor`, and two for each of `en es pt de fr it ru ar ja zh id`: the default (`en`) and the sad one (`en-sad`).
 
 ## 3. Get access and check the engine
 

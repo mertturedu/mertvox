@@ -14,6 +14,11 @@
     "made_for": "tr",
     "source": "Speaking style: Leyla Tekül, Storybooks Canada (CC BY). Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
   },
+  "varen": {
+    "about": "Deep, calm male voice, Turkish.",
+    "made_for": "tr",
+    "source": "Speaking style: a Turkish contributor to Mozilla Common Voice 22 (CC0). Voice colour: donor amazon_box, Kyutai voice donations (CC0), converted with LAION HVC (CC BY 4.0)."
+  },
   "donor": {
     "about": "The plain donor recording (English speech). Default for languages without their own voice.",
     "made_for": "en",

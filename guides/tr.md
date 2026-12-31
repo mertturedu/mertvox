@@ -69,6 +69,7 @@ Komutlar `/` ile başlar:
 | `narrator` | Türkçe, hüzünlü ve yakın bir anlatıcı |
 | `chat` | Türkçe, rahat, arkadaşıyla konuşur gibi |
 | `joy` | Türkçe, neşeli |
+| `varen` | Türkçe, tok ve sakin bir erkek sesi; yeni |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | ana dili o dil olan bir okuyucunun konuşma tarzı; dile göre kendiliğinden seçilir |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | hüzünlü, sakin hikâyeler için; yeni ve hâlâ biraz boğuk |
 | `donor` | düz bir İngilizce kayıt, geri kalan bütün dillerde kullanılır |

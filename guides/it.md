@@ -69,6 +69,7 @@ I comandi iniziano con `/`:
 | `narrator` | turco, narrazione triste e vicina |
 | `chat` | turco, rilassata, come tra amici |
 | `joy` | turco, allegra |
+| `varen` | turco, voce maschile profonda e calma; nuova |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | il modo di parlare di un lettore madrelingua; scelta automaticamente in base alla lingua |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | triste, per storie tranquille; nuova e ancora un po' spenta |
 | `donor` | una semplice registrazione in inglese, usata per tutte le altre lingue |

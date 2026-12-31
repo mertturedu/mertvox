@@ -69,6 +69,7 @@ Befehle beginnen mit `/`:
 | `narrator` | Türkisch, traurig und nah erzählt |
 | `chat` | Türkisch, entspannt, wie im Gespräch unter Freunden |
 | `joy` | Türkisch, fröhlich |
+| `varen` | Türkisch, tiefe und ruhige Männerstimme; neu |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | die Sprechweise einer Person mit dieser Muttersprache; wird passend zur Sprache automatisch gewählt |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | traurig, für ruhige Geschichten; neu und noch etwas dumpf |
 | `donor` | eine schlichte englische Aufnahme, für alle anderen Sprachen |

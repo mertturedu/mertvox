@@ -69,6 +69,7 @@ mertvox
 | `narrator` | 土耳其语，悲伤而亲近的讲述者 |
 | `chat` | 土耳其语，轻松，像和朋友聊天 |
 | `joy` | 土耳其语，欢快 |
+| `varen` | 土耳其语，低沉平静的男声，新增 |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | 母语朗读者的说话方式；会根据语言自动选择 |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | 悲伤，适合安静的故事；新加入，听起来还有些沉闷 |
 | `donor` | 普通的英语录音，用于其他所有语言 |

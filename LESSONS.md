@@ -14,6 +14,8 @@ What we learned while tuning MertVox for Turkish, December 2026. The judge was *
 | Read the whole text in one pass. | Joined sentences sounded like different speakers. |
 | Temperature 0.8, guidance 1.5, 10 steps. | Kept as the winner over many rounds. |
 | Normal punctuation. | 4 of 6, against 2 of 6 with the commas removed. |
+| For a male voice, write a text whose feeling changes from sentence to sentence, joined with words such as "sonra", "üstelik" or "-ken". | One listener, a few clips: texts with one feeling sounded like reading aloud, whatever the reference voice. |
+| Drop readings that get rough towards the end. | The listener heard crackle at the end of one reading and called another cleaner; noise between the harmonics in the last third agreed (-9.6 and -13.0 dB). |
 | Make many takes and choose. | The same settings give a great take and a robotic one. |
 | 30 % of the Turkish adapter. | At 100 % the female voice turned male in our test. |
 
@@ -30,6 +32,7 @@ What we learned while tuning MertVox for Turkish, December 2026. The judge was *
 | Training on the listener's ratings | no better than chance (0.500) |
 | Giving the transcript of the reference as well | less sad on average, and half of the Chinese readings broke |
 | Adding breaths | did not raise the ratings |
+| Making single words shorter to vary the rhythm | the listener found the reading too fast; lengthen the important words instead |
 | Shortening pauses a lot | sounds rushed; stay under about 15 % |
 | Automatic scores for "human-like" | none separated good readings from bad ones; the ear decides |
 
