@@ -69,7 +69,10 @@ Commands start with `/`:
 | `narrator` | Turkish, a sad and close storyteller |
 | `chat` | Turkish, relaxed, like talking to a friend |
 | `joy` | Turkish, cheerful |
-| `varen` | Turkish, a deep and calm man; new |
+| `varen` | Turkish, a deep and clear man |
+| `orvan` | Turkish, a man with a clean, even voice |
+| `savrin` | Turkish, a warm and lively man |
+| `denvar` | Turkish, a younger, bright man; these four voices are new in version 0.6.0 |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | the speaking style of a native reader; chosen automatically for the language |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | sad, for quiet stories; new, and still a little dull |
 | `donor` | a plain English recording, used for every other language |

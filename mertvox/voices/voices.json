@@ -17,9 +17,30 @@
   "varen": {
     "about": "Deep, clear male voice, Turkish.",
     "made_for": "tr",
-    "clean": true,
-    "longest_pause": 0.45,
-    "source": "Speaking style: a Turkish contributor to Mozilla Common Voice 22 (CC0). Voice colour: donor thepolishdane, Kyutai voice donations (CC0), converted with LAION HVC (CC BY 4.0)."
+    "guidance": 2.0,
+    "longest_pause": 0.9,
+    "source": "The plain recording of donor thepolishdane, Kyutai voice donations (CC0)."
+  },
+  "orvan": {
+    "about": "Clean, even male voice, Turkish.",
+    "made_for": "tr",
+    "guidance": 2.0,
+    "longest_pause": 0.9,
+    "source": "The plain recording of donor Esteban_Aguirre_Arias, Kyutai voice donations (CC0)."
+  },
+  "savrin": {
+    "about": "Warm, lively male voice, Turkish.",
+    "made_for": "tr",
+    "guidance": 2.0,
+    "longest_pause": 0.9,
+    "source": "The plain recording of donor SSA150803, Kyutai voice donations (CC0)."
+  },
+  "denvar": {
+    "about": "Younger, bright male voice, Turkish.",
+    "made_for": "tr",
+    "guidance": 2.0,
+    "longest_pause": 0.9,
+    "source": "The plain recording of donor floyd2026, Kyutai voice donations (CC0)."
   },
   "donor": {
     "about": "The plain donor recording (English speech). Default for languages without their own voice.",

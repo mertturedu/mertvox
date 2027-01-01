@@ -139,15 +139,17 @@ class MertVox:
         `voice`: a name from voices(), or the path of a clean 5-15 s recording you have permission to use.
         The same text sounds different with every seed: make several takes and choose by ear.
         `cleaned`: remove the hiss the model adds (clean.py). Default: on, except for Turkish, where only
-        the voices that need it (`"clean"` in voices.json) get it. `"longest_pause"` there shortens long pauses.
+        the voices that need it (`"clean"` in voices.json) get it. `"longest_pause"` there shortens long pauses,
+        `"guidance"` replaces GUIDANCE for that voice.
         """
         path = check_input(text, self.lang, voice)
+        own = voices().get(voice or "", {})
         torch.manual_seed(seed)
         np.random.seed(seed)
-        wave = self.model.generate(text=text.strip(), reference_wav_path=str(path), cfg_value=GUIDANCE, inference_timesteps=STEPS)
+        wave = self.model.generate(text=text.strip(), reference_wav_path=str(path), inference_timesteps=STEPS,
+                                   cfg_value=own.get("guidance", GUIDANCE))
         wave = np.asarray(wave, np.float32).squeeze()
         self.free()
-        own = voices().get(voice or "", {})
         if cleaned if cleaned is not None else own.get("clean", base_language(self.lang) != "tr"):
             wave = quiet_pauses(clean(wave, self.sample_rate), self.sample_rate)
         if "longest_pause" in own:

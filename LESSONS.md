@@ -1,6 +1,6 @@
 # Lessons
 
-What we learned while tuning MertVox for Turkish, December 2026. The judge was **one listener** in blind tests, so read the numbers as hints, not as proof.
+What we learned while tuning MertVox for Turkish, December 2026 and January 2027. The judge was **one listener** in blind tests, so read the numbers as hints, not as proof.
 
 ## What worked
 
@@ -17,6 +17,8 @@ What we learned while tuning MertVox for Turkish, December 2026. The judge was *
 | For a male voice, write a text whose feeling changes from sentence to sentence, joined with words such as "sonra", "üstelik" or "-ken". | One listener, a few clips: texts with one feeling sounded like reading aloud, whatever the reference voice. |
 | Drop readings that get rough towards the end. | The listener heard crackle at the end of one reading and called another cleaner; noise between the harmonics in the last third agreed (-9.6 and -13.0 dB). |
 | Choose a bright donor for the voice colour. | The listener called the first male voice muffled. Its donor recording was already about 10 dB weaker above 4 kHz than others, and the engine copies that. |
+| For a male voice, use the donor's plain recording as the reference, without voice conversion and without a treble boost. | Software measure: a melody closer to real speakers, and for two of four donors much less hiss (-32 to -39 dB, real recordings -35, converted references -22 to -27). The other two stay at -23 to -30. One listener liked all four voices, but still heard that they are AI and found them too fast. |
+| Guidance 2.0 for these plain recordings. | Software measure, few readings: more even from seed to seed than 1.5. |
 | Make many takes and choose. | The same settings give a great take and a robotic one. |
 | 30 % of the Turkish adapter. | At 100 % the female voice turned male in our test. |
 
@@ -35,7 +37,7 @@ What we learned while tuning MertVox for Turkish, December 2026. The judge was *
 | Giving the transcript of the reference as well | less sad on average, and half of the Chinese readings broke |
 | Adding breaths | did not raise the ratings |
 | Making single words shorter to vary the rhythm | the listener found the reading too fast; lengthen the important words instead |
-| Shortening pauses a lot | sounds rushed; stay under about 15 % |
+| Shortening pauses a lot | sounds rushed. We cut one reading from 18.9 to 15.0 seconds and the listener called it too fast. Count syllables per second with the pauses: 5.9-6.3 was too fast, 4.9-5.35 brought no complaint |
 | Automatic scores for "human-like" | none separated good readings from bad ones; the ear decides |
 
 ## Technical traps
@@ -46,6 +48,8 @@ What we learned while tuning MertVox for Turkish, December 2026. The judge was *
 - **The small adapter is close to the full model.** Adapter and full weights differ by about 7 % of the change, through rounding. In 8 readings each, both had all words right; 6 and 2 passed our pause check. That is too few to call one better.
 
 - **A 16-bit loss hides slow progress.** `training/train_mac.py` used a 16-bit mask, so the loss was rounded to steps of 0.004 and a slow run looked as if it had stopped. The mask is now float32. Runs made with the older script may have been ended too early.
+
+- **One-pass `loudnorm` in ffmpeg damages short speech.** It changes the gain while it runs: the first 0.2 seconds crackled and the level drifted by 5 dB. Measure the loudness first, then apply one constant gain.
 
 ## How to test a change
 

@@ -83,7 +83,10 @@ mertvox
 | <code dir="ltr">narrator</code> | بالتركية، راوٍ حزين وقريب |
 | <code dir="ltr">chat</code> | بالتركية، هادئ كالحديث مع صديق |
 | <code dir="ltr">joy</code> | بالتركية، مرح |
-| <code dir="ltr">varen</code> | بالتركية، صوت رجل عميق وهادئ، جديد |
+| <code dir="ltr">varen</code> | بالتركية، صوت رجل عميق وواضح |
+| <code dir="ltr">orvan</code> | بالتركية، صوت رجل نقي ومتوازن |
+| <code dir="ltr">savrin</code> | بالتركية، صوت رجل دافئ وحيوي |
+| <code dir="ltr">denvar</code> | بالتركية، صوت رجل أصغر سنًا ومشرق؛ هذه الأصوات الأربعة جديدة في الإصدار 0.6.0 |
 | <code dir="ltr">en</code> <code dir="ltr">es</code> <code dir="ltr">pt</code> <code dir="ltr">de</code> <code dir="ltr">fr</code> <code dir="ltr">it</code> <code dir="ltr">ru</code> <code dir="ltr">ar</code> <code dir="ltr">ja</code> <code dir="ltr">zh</code> <code dir="ltr">id</code> | أسلوب كلام قارئ لغته الأم هي هذه اللغة؛ يُختار تلقائيًا بحسب اللغة |
 | <code dir="ltr">en-sad</code> <code dir="ltr">es-sad</code> <code dir="ltr">pt-sad</code> <code dir="ltr">de-sad</code> <code dir="ltr">fr-sad</code> <code dir="ltr">it-sad</code> <code dir="ltr">ru-sad</code> <code dir="ltr">ar-sad</code> <code dir="ltr">ja-sad</code> <code dir="ltr">zh-sad</code> <code dir="ltr">id-sad</code> | حزين، للقصص الهادئة؛ جديد وما زال مكتومًا قليلًا |
 | <code dir="ltr">donor</code> | تسجيل إنجليزي بسيط، يُستخدم لكل اللغات الأخرى |

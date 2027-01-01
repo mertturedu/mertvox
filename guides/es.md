@@ -69,7 +69,10 @@ Los comandos empiezan por `/`:
 | `narrator` | turco, narración triste y cercana |
 | `chat` | turco, relajada, como hablando con un amigo |
 | `joy` | turco, alegre |
-| `varen` | turco, hombre de voz grave y tranquila; nueva |
+| `varen` | turco, hombre de voz grave y clara |
+| `orvan` | turco, hombre de voz limpia y serena |
+| `savrin` | turco, hombre de voz cálida y animada |
+| `denvar` | turco, hombre más joven, de voz brillante; estas cuatro voces son nuevas en la versión 0.6.0 |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | la forma de hablar de un lector nativo; se elige automáticamente según el idioma |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | triste, para historias tranquilas; nueva y todavía algo apagada |
 | `donor` | una grabación sencilla en inglés, para todos los demás idiomas |

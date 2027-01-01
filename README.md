@@ -56,7 +56,7 @@ engine = MertVox("en")
 sf.write("story.wav", engine.say("I still have the tape.", voice="en", seed=1), engine.sample_rate)
 ```
 
-`mertvox voices` lists the 27 voices. A path to your own clean 5-15 second wav also works as a voice. Use only voices you have permission to use.
+`mertvox voices` lists the 30 voices. A path to your own clean 5-15 second wav also works as a voice. Use only voices you have permission to use.
 
 ## Languages
 
@@ -76,7 +76,7 @@ Native speakers are welcome: open an issue and say how it sounds, or correct the
 - Emotion varies from take to take, and some takes pause in the wrong place. A take that is much longer than the others usually has a broken end; the program says so.
 - One reading is limited to 600 characters, or 300 in Arabic, Japanese, Chinese and similar scripts. Split longer texts at a paragraph.
 - The model adds a soft hiss in some languages. MertVox removes it by default, together with the hum in long pauses. Turkish does not need it.
-- `varen`, the male voice for Turkish, has a new, clearer sound since version 0.5.0; the first one was muffled. Software found every word right in 17 of 18 readings of three texts, with one wrong letter in the other. One listener called it "not bad" in a test of four voices, in a reading whose emphasis had also been edited by hand.
+- The four male voices for Turkish, `varen`, `orvan`, `savrin` and `denvar`, are new since version 0.6.0. Software found every word right in 24 of 24 readings of two texts. One listener called all four good, but too fast and still recognisable as AI; the pauses are longer since then. The donors are not Turkish speakers, so a slight accent is possible. `savrin` and `denvar` hiss more than the other two.
 - The sad voices (`en-sad` and so on) are still a little dull and tired. They are being improved.
 
 ## Improve it

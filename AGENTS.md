@@ -23,7 +23,7 @@ With uv instead: `uv venv --python 3.12 .venv && source .venv/bin/activate && uv
 
 Activate `.venv` in every new shell, or call `.venv/bin/mertvox`.
 
-Expect: 27 voices: `narrator`, `chat`, `joy`, `varen`, `donor`, and two for each of `en es pt de fr it ru ar ja zh id`: the default (`en`) and the sad one (`en-sad`).
+Expect: 30 voices: `narrator`, `chat`, `joy`, the male voices `varen`, `orvan`, `savrin` and `denvar`, `donor`, and two for each of `en es pt de fr it ru ar ja zh id`: the default (`en`) and the sad one (`en-sad`).
 
 ## 3. Get access and check the engine
 
@@ -64,7 +64,7 @@ Without internet: put the files of the Hugging Face repository in a folder and s
 
 ## Do not change without a listening test
 
-`TURKISH_SHARE`, `GUIDANCE`, `STEPS`, `TEMPERATURE`, `CACHE` and the solver in `mertvox/engine.py`. Any of them changes every reading. Read `LESSONS.md` first, change one thing, and let a person compare blind.
+`TURKISH_SHARE`, `GUIDANCE` (and `"guidance"` in `voices.json`), `STEPS`, `TEMPERATURE`, `CACHE` and the solver in `mertvox/engine.py`. Any of them changes every reading. Read `LESSONS.md` first, change one thing, and let a person compare blind.
 
 ## Rules
 
