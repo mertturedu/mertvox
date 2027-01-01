@@ -152,7 +152,17 @@ class MertVox:
             self.free()
             return
         from voxcpm import VoxCPM
+        from voxcpm.model import voxcpm2
 
+        # The package calculates with bfloat16 on processors too. Some of them stop the program then ("illegal instruction",
+        # seen on one of eight Windows test computers), and most are many times slower with it.
+        chosen = voxcpm2.pick_runtime_dtype
+        if not hasattr(chosen, "for_mertvox"):
+            def choose(device, dtype):
+                return "float32" if device == "cpu" else chosen(device, dtype)
+
+            choose.for_mertvox = True
+            voxcpm2.pick_runtime_dtype = choose
         self.model = VoxCPM.from_pretrained(str(base), load_denoiser=False, optimize=False, device=device)
         self.sample_rate = self.model.tts_model.sample_rate
         for file in adapters(lang, adapter):

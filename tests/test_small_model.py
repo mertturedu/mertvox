@@ -113,7 +113,9 @@ class SmallModelTest(unittest.TestCase):
             self.assertEqual(plain.fast.device, "cpu")
             self.assertFalse(np.array_equal(*(one.say("hallo", "narrator", cleaned=False) for one in (plain, adapted))))
             clean, raw = plain.say("hallo", seed=3), plain.say("hallo", seed=3, cleaned=False)
-            original = engine.MertVox("de", original=True).say("hallo", seed=3, cleaned=False)
+            package = engine.MertVox("de", original=True)
+            original = package.say("hallo", seed=3, cleaned=False)
+        self.assertEqual(package.model.tts_model.config.dtype, "float32")  # some processors stop at bfloat16
         self.assertLess(abs(len(original) - len(raw)), 15400)  # the same number of steps, or two more or less
         self.assertEqual(clean.dtype, np.float32)
         self.assertFalse(np.array_equal(clean, raw))
