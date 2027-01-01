@@ -11,8 +11,8 @@ import sys
 import time
 from pathlib import Path
 
-from .catalog import LANGUAGES, OWN_VOICES, VOICES, base_language, check_input, default_voice, voices
-from .screen import Running, box, paint
+from .catalog import LANGUAGES, OWN_VOICES, VOICES, base_language, check_input, decoded, default_voice, voices
+from .screen import Running, box, paint, understands_codes
 
 try:
     import readline
@@ -68,6 +68,10 @@ class Mistake(Exception):
 def system_language():
     """The language of the computer if it has its own voice here, else English."""
     names = [os.environ.get(name, "") for name in ("LC_ALL", "LC_MESSAGES", "LANG")] + [locale.getlocale()[0] or ""]
+    if os.name == "nt":  # getlocale() says "Turkish_Türkiye" there, not "tr_TR"
+        import ctypes
+
+        names.append(locale.windows_locale.get(ctypes.windll.kernel32.GetUserDefaultUILanguage(), ""))
     return next((name[:2].lower() for name in names if name[:2].lower() in OWN_VOICES and name[2:3] in ("", "_", "-", ".")), "en")
 
 
@@ -122,7 +126,9 @@ def too_long(lengths):
 
 def player():
     """The command that plays a wav file on this computer, or None."""
-    options = (["afplay"], ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet"], ["paplay"], ["aplay", "-q"])
+    if os.name == "nt":  # Python itself can play there; as its own process it can be stopped like the others
+        return [sys.executable, "-I", "-c", "import sys, winsound; winsound.PlaySound(sys.argv[1], winsound.SND_FILENAME)"]
+    options = (["afplay"], ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet"], ["pw-play"], ["paplay"], ["aplay", "-q"])
     return next((command for command in options if shutil.which(command[0])), None)
 
 
@@ -130,9 +136,23 @@ def open_folder(path):
     if os.name == "nt":
         os.startfile(path)
         return
+    if sys.platform != "darwin" and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        return  # a server or SSH: there is no window to open, and xdg-open would start a browser inside the terminal
     command = "open" if sys.platform == "darwin" else "xdg-open"
     if shutil.which(command):
-        subprocess.run([command, str(path)], check=False)
+        subprocess.run([command, str(path)], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def more_lines_wait():
+    """Are the other lines of a pasted text already waiting? They belong to the same text."""
+    if os.name == "nt":
+        import msvcrt
+
+        time.sleep(0.05)
+        return msvcrt.kbhit()
+    import select
+
+    return bool(select.select([sys.stdin], [], [], 0.05)[0])
 
 
 def folder_name(text):
@@ -232,7 +252,10 @@ class Studio:
             from .engine import MertVox, model_folder
         model_folder()  # the first time this downloads 5.1 GB and shows its own progress
         with Running("Loading the model"), self._quiet():
-            return MertVox(lang, adapter=adapter)
+            engine = MertVox(lang, adapter=adapter)
+        if engine.warning:  # what the engine prints goes to the log file
+            print("  " + engine.warning)
+        return engine
 
     def _prepare(self, lang):
         adapter = None if self.settings["adapter"] == "none" else self.settings["adapter"]
@@ -260,13 +283,17 @@ class Studio:
         first, takes = max(self.lengths, default=0) + 1, self.settings["takes"]
         cleaned = {"auto": None, "on": True, "off": False}[self.settings["clean"]]
         try:
-            for number, seed in enumerate(range(first, first + takes), 1):
-                with Running(f"Reading take {number} of {takes}"), self._quiet():
-                    wave = self.engine.say(text, voice, seed, cleaned=cleaned)
+            seeds = range(first, first + takes)
+            with Running(f"Reading {takes} takes" if takes > 1 else "Reading one take"), self._quiet():
+                waves = self.engine.takes(text, voice, seeds, cleaned=cleaned)
+            for seed, wave in zip(seeds, waves):
+                if wave is None:
+                    print(f"  Take {seed} became too long and was left out. Use a shorter text.")
+                    continue
                 sf.write(self.take(seed), wave, self.engine.sample_rate)
                 self.lengths[seed] = len(wave) / self.engine.sample_rate
-                if number == 1 and self.settings["autoplay"] == "on":
-                    self.play(self.take(seed))
+            if self.settings["autoplay"] == "on":
+                self.play(self.take(next(seed for seed, wave in zip(seeds, waves) if wave is not None)))
         finally:
             if self.lengths:
                 self.show_takes()
@@ -335,8 +362,8 @@ class Studio:
             open_folder(folder)
         elif name == "file":
             try:
-                text = Path(unquote(rest)).expanduser().read_text(encoding="utf-8")
-            except (OSError, UnicodeDecodeError):
+                text = decoded(Path(unquote(rest)).expanduser().read_bytes())
+            except OSError:
                 raise Mistake(f"Cannot read the text file '{rest}'.") from None
             self.read(text.strip())
         elif name == "set":
@@ -345,7 +372,7 @@ class Studio:
                 raise Mistake(f"Unknown setting '{setting}'. Settings: {', '.join(SETTINGS)}")
             self.change(setting, self._voice_name(value) if setting == "voice" else value) if value else self.show_settings()
         elif name == "clear":
-            print("\033[2J\033[H", end="")
+            print("\033[2J\033[H" if understands_codes(sys.stdout) else "\n" * 50, end="")
         elif name in ("quit", "exit", "q"):
             raise EOFError
         else:
@@ -400,16 +427,15 @@ class Studio:
             readline.write_history_file(path)
 
     def _ask(self):
+        if self.sound and self.sound.poll():  # the player gave up
+            print(f"  The sound could not be played on this computer. The file: {self.sound.args[-1]}")
+            self.sound = None
         voice = self.voice if self.voice in voices() else Path(self.voice).name
         lang = self.settings["lang"]
         print("\n" + paint(f"  {OWN_VOICES.get(lang, lang)} · voice {voice} · {self.settings['takes']} takes · /help", "dim"))
         lines = [input("› ")]
-        if sys.stdin.isatty() and os.name != "nt":
-            import select
-
-            # A pasted text with several lines is one text: its other lines are already waiting.
-            while select.select([sys.stdin], [], [], 0.05)[0]:
-                lines.append(input())
+        while sys.stdin.isatty() and more_lines_wait():
+            lines.append(input())
         return "\n".join(lines).strip()
 
     def run(self):
@@ -426,6 +452,7 @@ class Studio:
             except EOFError:
                 break
             except KeyboardInterrupt:
+                self.stop()
                 print("\n  Type /quit to leave.")
             except UnicodeDecodeError:
                 print("  The text could not be read. Please type it again.")

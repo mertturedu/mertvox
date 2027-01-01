@@ -27,6 +27,14 @@ def default_voice(lang):
     return "narrator" if language == "tr" else language if language in voices() else "donor"
 
 
+def decoded(data):
+    """The text in the bytes of a file. Windows programs also write UTF-16, or UTF-8 with a mark at the start."""
+    try:
+        return data.decode("utf-16" if data[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig").replace("\r\n", "\n")
+    except UnicodeDecodeError:
+        raise ValueError("the text is not in UTF-8: save the file again with the encoding UTF-8") from None
+
+
 def check_input(text, lang="en", voice=None):
     """Raise ValueError for a wrong language, voice or text, before anything is downloaded. Returns the path of the voice."""
     language = base_language(lang)

@@ -7,11 +7,15 @@ name = "mertvox"
 dynamic = ["version"]
 description = "Storytelling text to speech in 12 languages, built on VoxCPM2"
 readme = "README.md"
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.10,<3.14"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Mert Türedü" }]
-dependencies = ["voxcpm==2.0.3", "torch==2.9.1", "torchaudio==2.9.1", "numpy", "soundfile", "safetensors", "huggingface_hub"]
+dependencies = [
+    "voxcpm==2.0.3", "torch==2.9.1", "torchaudio==2.9.1", "transformers<6",
+    "numba>=0.68", # used by librosa; without this line uv chose an old test version that does not work with the newest NumPy
+    "numpy", "soundfile", "safetensors", "huggingface_hub", "psutil",
+]
 
 [project.scripts]
 mertvox = "mertvox.cli:main"
@@ -24,3 +28,15 @@ version = { attr = "mertvox.__version__" }
 
 [tool.setuptools.package-data]
 mertvox = ["voices/*"]
+
+# For `uv pip install -e .` in this folder. pip ignores it: it needs the lines in the README and installs the unused packages too.
+[tool.uv]
+required-version = ">=0.9.19" # older: uv self update
+# VoxCPM asks for these, but only for its web page, its training and its noise filter. MertVox uses none of them.
+exclude-dependencies = [
+    "addict", "argbind", "datasets", "funasr", "gradio", "inflect", "matplotlib", "modelscope", "simplejson", "sortedcontainers",
+    "spaces", "torchcodec", "wetext",
+]
+
+[tool.uv.pip]
+torch-backend = "auto" # the PyTorch build that fits the graphics card: NVIDIA, AMD (Linux) or none

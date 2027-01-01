@@ -26,6 +26,8 @@ hf auth login
 mertvox check
 ```
 
+**Windows ou Linux?** Use os [comandos para o seu sistema](../README.md#install) (página em inglês). Se algo não funcionar, execute `mertvox doctor`.
+
 `mertvox check` baixa o modelo, faz uma leitura de teste e mostra `OK`.
 
 Em cada nova janela do terminal, primeiro entre na pasta e ative o ambiente:

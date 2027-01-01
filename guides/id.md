@@ -26,6 +26,8 @@ hf auth login
 mertvox check
 ```
 
+**Windows atau Linux?** Gunakan [perintah untuk sistem Anda](../README.md#install) (halaman berbahasa Inggris). Jika ada yang tidak berfungsi, jalankan `mertvox doctor`.
+
 `mertvox check` mengunduh model, membuat satu bacaan percobaan, dan menampilkan `OK`.
 
 Di setiap jendela terminal baru, masuk dulu ke foldernya dan aktifkan lingkungannya:

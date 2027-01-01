@@ -26,6 +26,8 @@ hf auth login
 mertvox check
 ```
 
+**使用 Windows 或 Linux？** 请使用[适合您系统的命令](../README.md#install)（英文页面）。如果有问题，请运行 `mertvox doctor`。
+
 `mertvox check` 会下载模型，试读一次，并显示 `OK`。
 
 每次打开新的终端窗口，先进入文件夹并启用环境：

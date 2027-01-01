@@ -2,7 +2,10 @@
 import contextlib
 import io
 import json
+import os
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,7 +16,7 @@ import numpy as np
 from mertvox import studio
 from mertvox.catalog import OWN_VOICES, check_input, voices
 from mertvox.clean import shorten_pauses
-from mertvox.screen import fit, width
+from mertvox.screen import fit, understands_codes, width
 
 ROOT = Path(__file__).parents[1]
 
@@ -23,6 +26,9 @@ class SmallEngine:
 
     def __init__(self, lang, adapter):
         self.lang, self.adapter, self.calls = lang, adapter, []
+
+    def takes(self, text, voice, seeds, cleaned=None):
+        return [self.say(text, voice, seed, cleaned) for seed in seeds]
 
     def say(self, text, voice, seed, cleaned=None):
         self.calls.append((text, voice, seed, cleaned, self.lang))
@@ -37,7 +43,7 @@ class StudioTest(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.home = Path(folder.name)
-        for patch in (mock.patch.object(studio, "player", return_value=["true"]), mock.patch.object(studio, "open_folder"),
+        for patch in (mock.patch.object(studio, "player", return_value=[sys.executable, "-c", ""]), mock.patch.object(studio, "open_folder"),
                       mock.patch.dict("os.environ", {"LC_ALL": "en_US.UTF-8"})):
             patch.start()
             self.addCleanup(patch.stop)
@@ -86,7 +92,7 @@ class StudioTest(unittest.TestCase):
         self.assertEqual(self.studio.voice, "joy")
         own = self.home / "my voice.wav"
         own.write_bytes(b"")
-        self.do("/voice " + str(own).replace(" ", "\\ "))
+        self.do(f'/voice "{own}"' if os.name == "nt" else "/voice " + str(own).replace(" ", "\\ "))
         self.assertEqual(self.studio.voice, str(own.resolve()))
         self.assertIn("Did you mean joy?", self.do("/voice joyy"))
         self.assertEqual(self.studio.voice, str(own.resolve()))
@@ -130,10 +136,58 @@ class StudioTest(unittest.TestCase):
         for name in [*voices(), *studio.COMMANDS, *studio.SETTINGS]:
             self.assertIn(name, shown)
 
+    def test_text_files_from_windows_programs(self):
+        story = self.home / "story.txt"
+        for encoding in ("utf-8", "utf-8-sig", "utf-16"):
+            story.write_bytes("Gül\r\nşarkı".encode(encoding))
+            self.do(f"/file {story}")
+            self.assertEqual(self.studio.text, "Gül\nşarkı", encoding)
+        story.write_bytes("Gül şarkı".encode("cp1254"))
+        self.assertIn("UTF-8", self.do(f"/file {story}"))
+
+    def test_says_when_the_sound_cannot_be_played(self):
+        self.do("/takes 1", "Hello.")
+        with mock.patch.object(studio, "player", return_value=[sys.executable, "-c", "raise SystemExit(1)"]):
+            self.do("/play")
+        self.studio.sound.wait()
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown), mock.patch("builtins.input", return_value="/quit"), mock.patch("sys.stdin", io.StringIO()):
+            self.studio._ask()
+        self.assertIn("could not be played", shown.getvalue())
+        self.assertIn("take-1.wav", shown.getvalue())
+
     def test_box_columns_line_up_in_every_script(self):
         for text in [*OWN_VOICES.values(), *studio.EXAMPLES.values(), "e\u0301" * 30]:
             for size in (4, 12, 80):
                 self.assertEqual(width(fit(text, size)), size)
+
+
+class SystemTest(unittest.TestCase):
+    def test_output_without_a_terminal_has_no_codes(self):
+        self.assertFalse(understands_codes(io.StringIO()))
+
+    def test_language_of_the_computer(self):
+        for name, lang in {"tr_TR.UTF-8": "tr", "de": "de", "C.UTF-8": "en", "": "en", "nl_NL": "en"}.items():
+            with mock.patch.dict("os.environ", {"LC_ALL": name, "LC_MESSAGES": "", "LANG": ""}), mock.patch("locale.getlocale", return_value=(None, None)):
+                if os.name != "nt" or lang != "en":
+                    self.assertEqual(studio.system_language(), lang, name)
+
+    @unittest.skipIf(os.name == "nt", "the real thing is there")
+    def test_windows_parts_with_stand_ins(self):
+        windows = mock.Mock()
+        windows.windll.kernel32.GetUserDefaultUILanguage.return_value = 0x041F
+        keys = mock.Mock()
+        keys.kbhit.return_value = 1
+        with mock.patch.dict("sys.modules", {"ctypes": windows, "msvcrt": keys}), mock.patch.object(studio.os, "name", "nt"), \
+                mock.patch.dict("os.environ", {"LC_ALL": "", "LC_MESSAGES": "", "LANG": ""}), mock.patch("locale.getlocale", return_value=("Turkish_Türkiye", "1254")):
+            self.assertEqual(studio.system_language(), "tr")
+            self.assertTrue(studio.more_lines_wait())
+            self.assertEqual(studio.player()[0], sys.executable)
+
+    @unittest.skipUnless(os.name == "nt", "Windows only")
+    def test_windows_player_starts(self):
+        done = subprocess.run([*studio.player(), str(studio.VOICES / "en.wav")], capture_output=True, text=True, timeout=60)
+        self.assertTrue(done.returncode == 0 or "RuntimeError" in done.stderr, done.stderr)  # a server has no sound device
 
 
 class PauseTest(unittest.TestCase):

@@ -8,18 +8,79 @@ Text to speech that reads short stories the way a person tells them. **12 langua
 
 ## Install
 
-You need an Apple Silicon Mac (tested with 24 GB of memory; NVIDIA GPUs should work but are **not tested yet**), Python 3.10-3.12, 5.7 GB of downloads and a free Hugging Face account.
+| Computer | Status |
+|---|---|
+| Apple Silicon Mac | tested, with 24 GB of memory |
+| Linux or Windows (x86-64) with an NVIDIA card. 6 GB or more: everything on the card; 4 GB: shared with the processor | should work, **not tested yet** |
+| Linux with an AMD card that ROCm supports | should work, **not tested yet** |
+| Linux (12 GB of memory) or Windows (16 GB) without such a card | should work, but slowly; **not tested yet** |
+| Intel Mac, Windows on ARM | not possible: there is no PyTorch 2.9.1 for them |
 
-Open the [model page](https://huggingface.co/mertturedu/mertvox), log in and accept the access conditions once. Then:
+On Windows, Linux and macOS every new version is installed automatically and tested with a tiny model ([results](https://github.com/mertturedu/mertvox/actions)). "Not tested yet" means that nobody has made a real reading on such a computer.
+
+You also need Python 3.10-3.13, 5.1 GB for the model, 0.3-4 GB for the programs (most with an NVIDIA card) and a free Hugging Face account.
+
+1. Open the [model page](https://huggingface.co/mertturedu/mertvox), log in and accept the access conditions once.
+2. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and [git](https://git-scm.com/downloads). uv also gets the right Python, and the PyTorch that fits your graphics card.
+3. Copy the lines for your system:
+
+**macOS, Linux**
 
 ```bash
-git clone https://github.com/mertturedu/mertvox && cd mertvox
-python3.12 -m venv .venv && source .venv/bin/activate && pip install -e .
+git clone https://github.com/mertturedu/mertvox
+cd mertvox
+uv venv --python 3.12
+uv pip install -e .
+source .venv/bin/activate
 hf auth login
 mertvox check
 ```
 
-No Python 3.12? With [uv](https://docs.astral.sh/uv/) run `uv venv --python 3.12 .venv`, activate it, then `uv pip install -e .`. `hf` and `mertvox` work only while `.venv` is active.
+**Windows** (PowerShell)
+
+```powershell
+git clone https://github.com/mertturedu/mertvox
+cd mertvox
+uv venv --python 3.12
+uv pip install -e .
+Set-ExecutionPolicy -Scope Process RemoteSigned
+.venv\Scripts\activate
+hf auth login
+mertvox check
+```
+
+`hf` and `mertvox` work only while `.venv` is active: repeat the `activate` line in every new terminal (on Windows with the line above it).
+
+**Something does not work?** `mertvox doctor` looks at PyTorch, the graphics card, memory, the model and the login, and says how to solve each problem. To use the processor instead of the graphics card, set the environment variable `MERTVOX_DEVICE=cpu`.
+
+<details><summary>With pip instead of uv</summary>
+
+Create and activate an environment with Python 3.10-3.13. Then install the PyTorch for your computer **first** ([official list](https://pytorch.org/get-started/previous-versions/)):
+
+| Computer | First command |
+|---|---|
+| Mac; Linux with an NVIDIA card | none |
+| Windows with an NVIDIA card | `pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cu128` (GTX 10 and older: `cu126`) |
+| Linux with an AMD card | `pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/rocm6.4` |
+| no graphics card | `pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cpu` |
+
+and then `pip install -e .`. Without the first command Windows gets a PyTorch that cannot use the card. pip also installs about 80 packages that MertVox does not use. AMD has its own [PyTorch for Windows](https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/docs/install/installrad/windows/install-pytorch.html) (Python 3.12, version 2.9.1); nobody has tried it with MertVox yet.
+
+</details>
+
+## Speed
+
+Measured on one Mac (M5 Pro), with other programs open. Speed is seconds of speech per second of work, so more than 1 is faster than real time.
+
+| | Version 0.6.0 | Since 0.7.0 |
+|---|---|---|
+| One reading | 0.85 | about 3.5 |
+| Three readings of a text, made together (the default) | 0.85 | about 6 |
+| Graphics memory | 12.7 GB | about 6 GB |
+| Loading | 9-19 s | 3-6 s |
+| Only the processor | 0.16 | 0.3-0.5 |
+
+There are no numbers for NVIDIA or AMD cards yet; if you have one, please open an issue with yours. The settings of the voices did not change, but the new engine rounds differently, so the same seed gives another reading than in 0.6.0. `MertVox(original=True)` in Python still runs the old way.
 
 ## The studio
 

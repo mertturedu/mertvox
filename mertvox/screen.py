@@ -10,8 +10,34 @@ FRAMES = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 STYLES = {"bold": 1, "dim": 2, "red": 31, "green": 32, "yellow": 33, "pink": 35, "cyan": 36}
 
 
+def ready():
+    """Make input and output safe for every script. For pipes and files Windows uses an old code page that has no "ş" or "✓"."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding=stream.encoding if stream.isatty() else "utf-8", errors="replace")
+    if hasattr(sys.stdin, "reconfigure") and not sys.stdin.isatty():
+        sys.stdin.reconfigure(encoding="utf-8-sig")
+
+
+def understands_codes(stream):
+    """Is this a terminal that understands colour and cursor codes? Windows consoles must be asked to."""
+    if not stream.isatty() or os.environ.get("TERM") == "dumb":
+        return False
+    if os.name != "nt":
+        return True
+    import ctypes
+    import msvcrt
+
+    try:
+        handle, mode = ctypes.c_void_p(msvcrt.get_osfhandle(stream.fileno())), ctypes.c_ulong()
+        console = ctypes.windll.kernel32
+        return bool(console.GetConsoleMode(handle, ctypes.byref(mode)) and console.SetConsoleMode(handle, mode.value | 4))
+    except (OSError, ValueError):
+        return False
+
+
 def paint(text, *styles, stream=None):
-    if not (stream or sys.stdout).isatty() or "NO_COLOR" in os.environ:
+    if "NO_COLOR" in os.environ or not understands_codes(stream or sys.stdout):
         return text
     return f"\033[{';'.join(str(STYLES[s]) for s in styles)}m{text}\033[0m"
 
@@ -45,7 +71,7 @@ class Running:
     def __init__(self, name):
         self.name = name
         self.stream = sys.stdout  # kept, because the work inside may send sys.stdout to a log file
-        self.live = self.stream.isatty()
+        self.live = understands_codes(self.stream)
         self.done = threading.Event()
 
     def _line(self, mark, color):

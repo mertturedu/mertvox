@@ -5,6 +5,7 @@ same adapter with their own voices (those readings were rated good with it); the
 The defaults below were chosen by blind listening. Change one thing at a time and compare by ear (see LESSONS.md).
 """
 import os
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -13,12 +14,15 @@ import torch
 from .catalog import LANGUAGES, VOICES, base_language, check_input, voices  # noqa: F401 (older scripts import them from here)
 from .clean import clean, quiet_pauses, shorten_pauses
 
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")  # Windows: the download works without symbolic links too
+
 MODEL_REPO = "mertturedu/mertvox"  # one download: base/ (VoxCPM2, unchanged) + the Turkish adapter
 TURKISH_FILE = "mertvox-turkish.safetensors"
 TURKISH_SHARE = 0.3  # 1.0 turned the female voice male in our tests
 WITH_ADAPTER = {"tr", "en", "pt", "fr", "it"}
 CACHE = 1024  # tokens; also part of the tuned recipe (another size gives other takes)
 GUIDANCE, STEPS, TEMPERATURE = 1.5, 10, 0.8
+TOGETHER = 12  # takes made side by side at most. M5 Pro: 1, 3, 6, 12 takes give 3.5, 7, 9, 11 s of speech per second
 
 
 def _download(repo, env, files=None):
@@ -55,15 +59,40 @@ def adapters(lang, adapter=None):
 
 
 class MertVox:
-    def __init__(self, lang="en", device=None, exact=False, adapter=None):
-        """exact=True blends the full Turkish model from the folder MERTVOX_FULL (see NOTICE) and reproduces tests/reference_tr.wav.
+    def __init__(self, lang="en", device=None, exact=False, adapter=None, original=False, dtype=None, compile=False):
+        """device: "cuda", "mps" or "cpu"; default: the environment variable MERTVOX_DEVICE, else the best one of this computer.
+        original=True runs the voxcpm package itself: slower, about twice the memory, and the readings of version 0.6.0
+        for the same seed. Without it fast.py does the same calculations; rounding differs, so a seed gives another take.
+        exact=True (includes original) blends the full Turkish model from the folder MERTVOX_FULL (see NOTICE) and reproduces tests/reference_tr.wav.
+        dtype: float16 on graphics cards if not given (bfloat16 rounds more, see LESSONS.md); the processor always uses float32. compile=True: torch.compile, for NVIDIA GPUs, not tested yet.
         adapter: your own LoRA file from training/train_mac.py. For Turkish it is added on top of the built-in adapter, for
         other languages it replaces it (the training tool starts from plain VoxCPM2)."""
-        from voxcpm import VoxCPM
-
         self.lang = lang = lang.lower().replace("_", "-")
         folder = model_folder()
         base = folder / "base"
+        device = device or os.environ.get("MERTVOX_DEVICE") or None
+        self.fast, self.warning = None, ""
+        if not (original or exact):
+            from voxcpm.model.utils import resolve_runtime_device
+
+            from .cpu import ProcessorMath, look
+            from .fast import FastVoxCPM2
+
+            self.free()  # memory of an engine that is gone still looks used
+            plan = look(resolve_runtime_device(device, "cuda"))
+            self.warning = plan.warning
+            if self.warning:
+                print(self.warning, file=sys.stderr)
+            if plan.device == "cpu":  # never 16 bits: most processors are many times slower with them
+                dtype = torch.float32
+            files = [folder / TURKISH_FILE if file == TURKISH_FILE else file for file in adapters(lang, adapter)]
+            self.fast = FastVoxCPM2(base, files, plan.device, dtype, CACHE, math=ProcessorMath() if plan.device == "cpu" else None,
+                                    away=ProcessorMath() if plan.split else None, compile=compile)
+            self.sample_rate = self.fast.sample_rate
+            self.free()
+            return
+        from voxcpm import VoxCPM
+
         self.model = VoxCPM.from_pretrained(str(base), load_denoiser=False, optimize=False, device=device)
         self.sample_rate = self.model.tts_model.sample_rate
         for file in adapters(lang, adapter):
@@ -142,14 +171,43 @@ class MertVox:
         the voices that need it (`"clean"` in voices.json) get it. `"longest_pause"` there shortens long pauses,
         `"guidance"` replaces GUIDANCE for that voice.
         """
+        return self.takes(text, voice, [seed], cleaned)[0]
+
+    def takes(self, text, voice=None, seeds=(1, 2, 3), cleaned=None):
+        """Several readings of one text, one per seed, made side by side: much faster than one after the other.
+        A reading that did not fit into the cache is None; if none of them fits there is a ValueError."""
         path = check_input(text, self.lang, voice)
         own = voices().get(voice or "", {})
+        guidance = own.get("guidance", GUIDANCE)
+        if self.fast:
+            waves = [wave for i in range(0, len(seeds), TOGETHER)
+                     for wave in self._together(text, path, seeds[i:i + TOGETHER], guidance)]
+            if all(wave is None for wave in waves):
+                raise ValueError("KV cache is full: the text is too long for one reading, split it")
+        else:
+            waves = [self._original(text, path, seed, guidance) for seed in seeds]
+        self.free()
+        return [None if wave is None else self._finish(wave, own, cleaned) for wave in waves]
+
+    def _together(self, text, path, seeds, guidance):
+        """Read side by side; in smaller groups if the memory of the graphics card is not enough."""
+        try:
+            return self.fast.read(text, path, seeds, guidance, STEPS, TEMPERATURE)
+        except RuntimeError as error:
+            if "out of memory" not in str(error) or len(seeds) == 1:
+                raise
+        self.fast.forget()
+        self.free()
+        half = len(seeds) // 2
+        return self._together(text, path, seeds[:half], guidance) + self._together(text, path, seeds[half:], guidance)
+
+    def _original(self, text, path, seed, guidance):
         torch.manual_seed(seed)
         np.random.seed(seed)
-        wave = self.model.generate(text=text.strip(), reference_wav_path=str(path), inference_timesteps=STEPS,
-                                   cfg_value=own.get("guidance", GUIDANCE))
-        wave = np.asarray(wave, np.float32).squeeze()
-        self.free()
+        wave = self.model.generate(text=text.strip(), reference_wav_path=str(path), inference_timesteps=STEPS, cfg_value=guidance)
+        return np.asarray(wave, np.float32).squeeze()
+
+    def _finish(self, wave, own, cleaned):
         if cleaned if cleaned is not None else own.get("clean", base_language(self.lang) != "tr"):
             wave = quiet_pauses(clean(wave, self.sample_rate), self.sample_rate)
         if "longest_pause" in own:

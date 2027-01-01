@@ -26,6 +26,8 @@ hf auth login
 mertvox check
 ```
 
+**Windows や Linux の場合：** [お使いのシステム用のコマンド](../README.md#install)（英語のページ）を使ってください。うまく動かないときは `mertvox doctor` を実行します。
+
 `mertvox check` はモデルをダウンロードし、試しに読み上げて `OK` と表示します。
 
 新しいターミナルを開くたびに、まずフォルダに移動して環境を有効にします。

@@ -40,10 +40,28 @@ What we learned while tuning MertVox for Turkish, December 2026 and January 2027
 | Shortening pauses a lot | sounds rushed. We cut one reading from 18.9 to 15.0 seconds and the listener called it too fast. Count syllables per second with the pauses: 5.9-6.3 was too fast, 4.9-5.35 brought no complaint |
 | Automatic scores for "human-like" | none separated good readings from bad ones; the ear decides |
 
+## Speed
+
+All measured on one Mac (M5 Pro), mostly single runs with other programs open.
+
+| Change | Effect |
+|---|---|
+| float16 instead of float32 on the graphics chip | about twice as fast, half the memory |
+| Attention only over the filled part of the cache, small Metal programs, joined matrices | one reading from 0.85 to 1.73 seconds of speech per second of work, in float32 |
+| Several takes of a text side by side | about 6-7 instead of 3.5 for three takes |
+| Reading the stop signal one step later, so that the GPU never waits | 2.9 to 3.45 |
+| Large language model on the processor, the rest on the card | 2.9 GB on the card instead of 6.3; 0.9-1.8 instead of 1.2-3.0 |
+| MLX instead of PyTorch | the same speed for one take (3.5), so we kept one engine for all systems |
+| 8-bit language models (MLX) | a little faster (4.1), but the word check failed in 2 of 12 readings, against 0 of 12 in float16 |
+
+Same texts and seeds, 12 readings per side, checked by software: 0 and 3 of 255 words wrong with the new engine (takes together, single) and 7 with the old one. All 3, and 3 of the 7, are a subtitle credit that the speech recogniser adds itself. Length, pace and hiss were in the same range. Fewer solver steps would be faster too, but published tests found more wrong words, so we kept 10.
+
 ## Technical traps
 
 - **Tiny numeric changes give another take.** Solver rounding, cache size and weight precision each change the reading, like a new seed. That does not make it better or worse. Do not judge a change by one take.
-- **16-bit attention on Apple GPUs.** With PyTorch 2.9.1, `is_causal=True`, 16-bit weights and gradients off, attention was wrong by 36-55 %. An explicit mask fixes it (see `training/train_mac.py`). Speech is made in float32 and is not affected.
+- **16-bit attention on Apple GPUs.** With PyTorch 2.9.1, `is_causal=True`, 16-bit weights and gradients off, attention was wrong by 36-55 %. An explicit mask fixes it (see `training/train_mac.py`). The cause is [PyTorch issue 195910](https://github.com/pytorch/pytorch/issues/195910). `fast.py` makes speech in float16 on Apple GPUs and never uses `is_causal=True`.
+- **float16, not bfloat16, on Apple GPUs.** After the prompt the state of the language model was 0.1-0.2 % away from float32 with float16 and 0.6-1.2 % with bfloat16 (4 texts).
+- **The GPU may write into memory that is already free.** `tensor.to("cpu", non_blocking=True)` on an Apple GPU returns before the numbers arrive. When the new tensor was dropped at once, the program crashed later somewhere else. `fast.py` copies into a tensor it keeps.
 - **PyTorch is pinned to 2.9.1.** With 2.16.0 VoxCPM 2.0.3 does not start (`torch.jit.script` is missing).
 - **The small adapter is close to the full model.** Adapter and full weights differ by about 7 % of the change, through rounding. In 8 readings each, both had all words right; 6 and 2 passed our pause check. That is too few to call one better.
 
@@ -61,4 +79,4 @@ What we learned while tuning MertVox for Turkish, December 2026 and January 2027
 
 ## Open problems
 
-Emotion on demand, the same quality on every text, real tests on NVIDIA GPUs, and ratings by native speakers of other languages. Training on emotional speech did not solve the first one for us. We now work on the text and on the tone of single words.
+Emotion on demand, the same quality on every text, real readings and speed on NVIDIA and AMD GPUs and on Windows and Linux computers, and ratings by native speakers of other languages. Training on emotional speech did not solve the first one for us. We now work on the text and on the tone of single words.

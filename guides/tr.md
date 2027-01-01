@@ -26,6 +26,8 @@ hf auth login
 mertvox check
 ```
 
+**Windows ya da Linux mu?** [Sistemine uygun komutları](../README.md#install) kullan (İngilizce sayfa). Bir şey çalışmazsa `mertvox doctor` yaz.
+
 `mertvox check` modeli indirir, bir deneme okuması yapar ve `OK` yazar.
 
 Her yeni terminal penceresinde önce klasöre gir ve ortamı aç:

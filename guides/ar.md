@@ -32,6 +32,8 @@ mertvox check
 
 <div dir="rtl">
 
+**هل تستخدم Windows أو Linux؟** استعمل [الأوامر الخاصة بنظامك](../README.md#install) (الصفحة بالإنجليزية). إذا لم يعمل شيء ما، فشغّل <code dir="ltr">mertvox doctor</code>.
+
 الأمر <code dir="ltr">mertvox check</code> ينزّل النموذج ويجري قراءة تجريبية ويعرض <code dir="ltr">OK</code>.
 
 في كل نافذة طرفية جديدة، ادخل إلى المجلد أولًا وفعّل البيئة:
