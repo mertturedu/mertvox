@@ -12,6 +12,7 @@ import numpy as np
 
 from mertvox import studio
 from mertvox.catalog import OWN_VOICES, check_input, voices
+from mertvox.clean import shorten_pauses
 from mertvox.screen import fit, width
 
 ROOT = Path(__file__).parents[1]
@@ -133,6 +134,18 @@ class StudioTest(unittest.TestCase):
         for text in [*OWN_VOICES.values(), *studio.EXAMPLES.values(), "e\u0301" * 30]:
             for size in (4, 12, 80):
                 self.assertEqual(width(fit(text, size)), size)
+
+
+class PauseTest(unittest.TestCase):
+    def test_only_long_pauses_get_shorter_and_speech_stays(self):
+        rate = 48000
+        speech = (0.5 * np.sin(2 * np.pi * 150 * np.arange(rate) / rate)).astype(np.float32)
+        wave = np.concatenate([speech, np.zeros(int(1.5 * rate), np.float32), speech, np.zeros(int(0.3 * rate), np.float32), speech])
+        short = shorten_pauses(wave, rate, 0.5)
+        self.assertAlmostEqual((len(wave) - len(short)) / rate, 0.9, delta=0.05)
+        self.assertTrue(np.array_equal(short[:rate], speech))
+        self.assertTrue(np.array_equal(short[-int(2.3 * rate):], wave[-int(2.3 * rate):]))
+        self.assertTrue(np.array_equal(shorten_pauses(wave, rate, 2.0), wave))
 
 
 class GuideTest(unittest.TestCase):

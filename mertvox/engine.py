@@ -11,7 +11,7 @@ import numpy as np
 import torch
 
 from .catalog import LANGUAGES, VOICES, base_language, check_input, voices  # noqa: F401 (older scripts import them from here)
-from .clean import clean, quiet_pauses
+from .clean import clean, quiet_pauses, shorten_pauses
 
 MODEL_REPO = "mertturedu/mertvox"  # one download: base/ (VoxCPM2, unchanged) + the Turkish adapter
 TURKISH_FILE = "mertvox-turkish.safetensors"
@@ -138,7 +138,8 @@ class MertVox:
 
         `voice`: a name from voices(), or the path of a clean 5-15 s recording you have permission to use.
         The same text sounds different with every seed: make several takes and choose by ear.
-        `cleaned`: remove the hiss the model adds (clean.py). Default: on, except for Turkish, which does not need it.
+        `cleaned`: remove the hiss the model adds (clean.py). Default: on, except for Turkish, where only
+        the voices that need it (`"clean"` in voices.json) get it. `"longest_pause"` there shortens long pauses.
         """
         path = check_input(text, self.lang, voice)
         torch.manual_seed(seed)
@@ -146,8 +147,11 @@ class MertVox:
         wave = self.model.generate(text=text.strip(), reference_wav_path=str(path), cfg_value=GUIDANCE, inference_timesteps=STEPS)
         wave = np.asarray(wave, np.float32).squeeze()
         self.free()
-        if cleaned if cleaned is not None else base_language(self.lang) != "tr":
+        own = voices().get(voice or "", {})
+        if cleaned if cleaned is not None else own.get("clean", base_language(self.lang) != "tr"):
             wave = quiet_pauses(clean(wave, self.sample_rate), self.sample_rate)
+        if "longest_pause" in own:
+            wave = shorten_pauses(wave, self.sample_rate, own["longest_pause"])
         return _trim(wave / (np.abs(wave).max() + 1e-9) * 0.85, self.sample_rate)
 
 

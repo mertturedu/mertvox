@@ -76,7 +76,7 @@ Native speakers are welcome: open an issue and say how it sounds, or correct the
 - Emotion varies from take to take, and some takes pause in the wrong place. A take that is much longer than the others usually has a broken end; the program says so.
 - One reading is limited to 600 characters, or 300 in Arabic, Japanese, Chinese and similar scripts. Split longer texts at a paragraph.
 - The model adds a soft hiss in some languages. MertVox removes it by default, together with the hum in long pauses. Turkish does not need it.
-- `varen`, the first male voice, is new and for Turkish. Software found every word right in 20 of 20 readings of two texts; on a third text one of three readings was rough and lost a word. No listener has rated it yet.
+- `varen`, the male voice for Turkish, has a new, clearer sound since version 0.5.0; the first one was muffled. Software found every word right in 17 of 18 readings of three texts, with one wrong letter in the other. One listener called it "not bad" in a test of four voices, in a reading whose emphasis had also been edited by hand.
 - The sad voices (`en-sad` and so on) are still a little dull and tired. They are being improved.
 
 ## Improve it

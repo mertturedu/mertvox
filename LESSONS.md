@@ -16,6 +16,7 @@ What we learned while tuning MertVox for Turkish, December 2026. The judge was *
 | Normal punctuation. | 4 of 6, against 2 of 6 with the commas removed. |
 | For a male voice, write a text whose feeling changes from sentence to sentence, joined with words such as "sonra", "üstelik" or "-ken". | One listener, a few clips: texts with one feeling sounded like reading aloud, whatever the reference voice. |
 | Drop readings that get rough towards the end. | The listener heard crackle at the end of one reading and called another cleaner; noise between the harmonics in the last third agreed (-9.6 and -13.0 dB). |
+| Choose a bright donor for the voice colour. | The listener called the first male voice muffled. Its donor recording was already about 10 dB weaker above 4 kHz than others, and the engine copies that. |
 | Make many takes and choose. | The same settings give a great take and a robotic one. |
 | 30 % of the Turkish adapter. | At 100 % the female voice turned male in our test. |
 
@@ -29,6 +30,7 @@ What we learned while tuning MertVox for Turkish, December 2026. The judge was *
 | Longer reference recordings | 1 of 4 |
 | Fine-tuning on Turkish audiobooks | 1 of 4 |
 | Fine-tuning on emotional speech, with and without the feeling written before the text | Software measures, not a listener. In three runs the test loss fell by only 0.2-0.3 %. After the largest one (54 hours, 12 languages) "very surprised" was not livelier than "flat" and 14 of 24 Turkish readings had a fault, against 5 of 24 before. The weights were not published. |
+| Our own Turkish adapter from 5 hours of read sentences (805 speakers) | The test loss fell by 4 %, but words were wrong in 3 of 12 readings. Joining sentences into longer clips made it worse: 9 of 15 |
 | Training on the listener's ratings | no better than chance (0.500) |
 | Giving the transcript of the reference as well | less sad on average, and half of the Chinese readings broke |
 | Adding breaths | did not raise the ratings |

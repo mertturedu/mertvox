@@ -88,6 +88,32 @@ def quiet_pauses(wave, rate):
     return result
 
 
+def shorten_pauses(wave, rate, longest):
+    """Shorten pauses over `longest` seconds. A tenth of the rest stays, so that they do not all become equally long.
+    The cut lies inside the silence; the speech samples do not change."""
+    n = rate // 100
+    if len(wave) < 40 * n:
+        return wave
+    level = np.array([np.sqrt((wave[i:i + n] ** 2).mean()) for i in range(0, len(wave) - n, n)])
+    level = 20 * np.log10(level + 1e-7)
+    quiet = level < np.percentile(level, 95) - 32
+    fade, parts, begin, i = rate // 50, [], 0, 0
+    while i < len(quiet):
+        j = i
+        while j < len(quiet) and quiet[j]:
+            j += 1
+        extra = int(((j - i) / 100 - longest) * 0.9 * rate)
+        if i > 0 and j < len(quiet) and extra > 2 * fade:
+            # Keep more of the pause before the cut: the last word dies away there.
+            start = i * n + int(0.6 * ((j - i) * n - extra))
+            ramp = np.linspace(0, 1, fade, dtype=np.float32)
+            joint = wave[start:start + fade] * (1 - ramp) + wave[start + extra:start + extra + fade] * ramp
+            parts += [wave[begin:start], joint]
+            begin = start + extra + fade
+        i = max(j, i + 1)
+    return np.concatenate([*parts, wave[begin:]])
+
+
 def _smooth(x, size=5):
     kernel = np.hanning(size + 2)[1:-1]
     return np.convolve(x, kernel / kernel.sum(), "same")
