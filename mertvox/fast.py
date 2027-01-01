@@ -248,8 +248,9 @@ def sound_in_pieces(sound, x, size=50):
 
 
 class FastVoxCPM2:
-    def __init__(self, base, adapters=(), device=None, dtype=None, cache=1024, math=None, away=None, compile=False):
-        """away: for graphics cards with little memory, see cpu.py. The math of the processor; the large language model then stays in
+    def __init__(self, base, adapters=(), device=None, dtype=None, cache=1024, math=None, away=None, compile=False, progress=None):
+        """progress: a function (bytes so far, bytes in total), called while the weights are loaded.
+        away: for graphics cards with little memory, see cpu.py. The math of the processor; the large language model then stays in
         the main memory."""
         from transformers import LlamaTokenizerFast
         from voxcpm.model.utils import mask_multichar_chinese_tokens, resolve_runtime_device
@@ -263,7 +264,7 @@ class FastVoxCPM2:
         self.tokens = mask_multichar_chinese_tokens(LlamaTokenizerFast.from_pretrained(str(base)))
         self.math = math or (MetalMath(self.dtype) if self.apple else TorchMath())
         with torch.inference_mode():
-            self._load(base, adapters, config)
+            self._load(base, adapters, config, progress or (lambda done, total: None))
             self._load_sound(base, config["audio_vae_config"])
         if compile:  # most of the small steps are in the solver
             self.solver = compiled(self.solver)
@@ -271,14 +272,18 @@ class FastVoxCPM2:
         self.answers = torch.zeros(2, 64, dtype=torch.long, pin_memory=cuda)  # kept for good: the GPU may still write here after a reading has ended
         self.caches, self.prompt, self.voices, self.times = None, None, {}, {}
 
-    def _load(self, base, adapters, config):
+    def _load(self, base, adapters, config, progress):
         """Add the adapters, join matrices and change the number type on the processor, then send each matrix to the device once.
         Steps in between on the GPU would leave unused memory behind."""
         added = [safe_open(str(file), "pt") for file in adapters]
         names = [set(file.keys()) for file in added]
+        total, done = (base / "model.safetensors").stat().st_size, 0
         with safe_open(str(base / "model.safetensors"), "pt") as file:
             def one(name):
+                nonlocal done
                 weight = file.get_tensor(name)
+                done += weight.nbytes
+                progress(min(done, total), total)
                 for adapter, known in zip(added, names):
                     if name[:-7] + ".lora_A" in known:
                         known -= {name[:-7] + ".lora_A", name[:-7] + ".lora_B"}
@@ -434,8 +439,9 @@ class FastVoxCPM2:
         return read
 
     @torch.inference_mode()
-    def patches(self, text, voice, generators, guidance, steps, temperature):
-        """One reading per random generator: [n, 4, 64], or None if the cache was full before its end, and whether it ended in time."""
+    def patches(self, text, voice, generators, guidance, steps, temperature, progress=None):
+        """One reading per random generator: [n, 4, 64], or None if the cache was full before its end, and whether it ended in time.
+        progress: a function (number of the reading, patches so far, whether its end is reached)."""
         takes = len(generators)
         length, hidden, detail = self._prepare(text, voice, takes)
         hidden, detail = hidden.expand(takes, -1), detail.expand(takes, -1)
@@ -455,8 +461,13 @@ class FastVoxCPM2:
                 for take, stop in enumerate(earlier()):
                     if stop and ends[take] is None:
                         ends[take] = i
+                        if progress:
+                            progress(take, i, True)
                 if None not in ends:
                     break
+            for take in range(takes) if progress else ():
+                if ends[take] is None:
+                    progress(take, i + 1, False)
             heard = self._encode(before)
             hidden = self._round(self.base(heard[:, None], caches[:split], length + i)[:, 0])
             detail = self.residual(self._w("fusion_concat_proj", torch.cat((hidden, heard), dim=-1))[:, None], caches[split:], length + i)[:, 0]
@@ -465,16 +476,27 @@ class FastVoxCPM2:
         return [None if full and not end else made[take, :end] for take, end in enumerate(ends)], [bool(end) and end < 6 * words for end in ends]
 
     @torch.inference_mode()
-    def read(self, text, voice, seeds, guidance, steps, temperature):
-        """One mono float32 array per seed, or None if it filled the cache. A reading that does not end is made again, up to three times."""
+    def read(self, text, voice, seeds, guidance, steps, temperature, progress=None):
+        """One mono float32 array per seed, or None if it filled the cache. A reading that does not end is made again, up to three times.
+        progress: a function (seed, seconds of speech so far, state); state is "speaking", "ended" (now the sound is made from it) or "done"."""
         text = " ".join(text.split())
         generators = [torch.Generator(self.device).manual_seed(seed) for seed in seeds]
         found, open_takes = [None] * len(seeds), list(range(len(seeds)))
+        patch = 4 * self.sound.chunk_size / self.sound.sample_rate  # seconds: 0.16
+
+        def report(take, count, ended):
+            progress(seeds[open_takes[take]], count * patch, "ended" if ended else "speaking")
+
         for _ in range(3):
-            made, good = self.patches(text, voice, [generators[take] for take in open_takes], guidance, steps, temperature)
+            made, good = self.patches(text, voice, [generators[take] for take in open_takes], guidance, steps, temperature, progress and report)
             for take, patches in zip(open_takes, made):
                 found[take] = patches
             open_takes = [take for take, fine in zip(open_takes, good) if not fine]
             if not open_takes:
                 break
-        return [None if patches is None else sound_in_pieces(self.sound, patches.reshape(1, -1, 64).transpose(1, 2).float()).numpy() for patches in found]
+        waves = []
+        for seed, patches in zip(seeds, found):
+            waves.append(None if patches is None else sound_in_pieces(self.sound, patches.reshape(1, -1, 64).transpose(1, 2).float()).numpy())
+            if progress:
+                progress(seed, 0.0 if patches is None else len(patches) * patch, "done")
+        return waves

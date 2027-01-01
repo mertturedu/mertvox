@@ -15,6 +15,7 @@ dependencies = [
     "voxcpm==2.0.3", "torch==2.9.1", "torchaudio==2.9.1", "transformers<6",
     "numba>=0.68", # used by librosa; without this line uv chose an old test version that does not work with the newest NumPy
     "numpy", "soundfile", "safetensors", "huggingface_hub", "psutil",
+    "prompt_toolkit>=3.0.43", # the input line and the lists of the studio
 ]
 
 [project.scripts]
@@ -29,7 +30,7 @@ version = { attr = "mertvox.__version__" }
 [tool.setuptools.package-data]
 mertvox = ["voices/*"]
 
-# For `uv pip install -e .` in this folder. pip ignores it: it needs the lines in the README and installs the unused packages too.
+# For `uv pip install -e .` in this folder; install.sh and install.ps1 have the same list. pip ignores it: it needs the lines in the README and installs the unused packages too.
 [tool.uv]
 required-version = ">=0.9.19" # older: uv self update
 # VoxCPM asks for these, but only for its web page, its training and its noise filter. MertVox uses none of them.

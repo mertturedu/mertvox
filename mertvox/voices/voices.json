@@ -35,13 +35,6 @@
     "longest_pause": 0.9,
     "source": "The plain recording of donor SSA150803, Kyutai voice donations (CC0)."
   },
-  "denvar": {
-    "about": "Younger, bright male voice, Turkish.",
-    "made_for": "tr",
-    "guidance": 2.0,
-    "longest_pause": 0.9,
-    "source": "The plain recording of donor floyd2026, Kyutai voice donations (CC0)."
-  },
   "donor": {
     "about": "The plain donor recording (English speech). Default for languages without their own voice.",
     "made_for": "en",

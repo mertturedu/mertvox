@@ -36,10 +36,37 @@ jobs:
           cache-suffix: ${{ matrix.python }}
       - run: uv pip install -e .
       - run: mertvox voices
-      - name: mertvox doctor (reports the missing login, which is right here)
-        run: mertvox doctor
-        continue-on-error: true
+      - run: mertvox doctor
       - run: python -m unittest discover -s tests -v
+
+  installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - if: runner.os != 'Windows'
+        run: MERTVOX_SOURCE="$PWD" sh install.sh
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $env:MERTVOX_SOURCE = (Get-Location).Path
+          Get-Content install.ps1 -Raw | Invoke-Expression
+      - name: a new shell finds the command
+        if: runner.os != 'Windows'
+        run: |
+          "$HOME/.local/bin/mertvox" --version
+          bash -ic 'mertvox voices'
+      - name: a new window finds the command
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
+          mertvox --version
+          mertvox voices
 
   pip-on-windows:
     runs-on: windows-latest

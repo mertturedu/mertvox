@@ -1,9 +1,11 @@
 import argparse
+import contextlib
 import sys
 import time
 from pathlib import Path
 
-from .screen import ready
+from . import __version__
+from .screen import clock, ready, understands_codes
 
 # The text of tests/reference_tr.wav. It is Turkish, because the settings were tuned in Turkish.
 CHECK_TEXT = ("Babaannemin telefon numarasını hâlâ saklıyorum. Bir anlamı olmadığı için aramıyorum. Geçen gün elim yanlışlıkla "
@@ -25,6 +27,7 @@ def main():
 
 def run():
     parser = argparse.ArgumentParser(prog="mertvox", description="Storytelling text to speech in 12 languages. Without a command it opens the studio.")
+    parser.add_argument("--version", action="version", version=f"MertVox {__version__}")
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("studio", help="write texts, choose voices and listen, in the terminal (default)")
     say = commands.add_parser("say", help="read a text aloud into wav files")
@@ -38,6 +41,7 @@ def run():
     say.add_argument("--out", default="output", help="folder for the wav files. Default: output")
     say.add_argument("--no-clean", action="store_true", help="keep the raw sound of the model (the cleaner is off for Turkish anyway)")
     commands.add_parser("voices", help="list the built-in voices")
+    commands.add_parser("setup", help="get the voice model: log in to Hugging Face, accept the conditions, download 5.1 GB, once")
     commands.add_parser("doctor", help="look for problems: PyTorch, graphics card, memory, model, login. Downloads nothing")
     check = commands.add_parser("check", help="make the reference reading and compare it: is the installation right?")
     check.add_argument("--out", default="output")
@@ -55,6 +59,13 @@ def run():
         for name, info in voices().items():
             print(f"{name:10} {info['about']}\n{'':10} {info['source']}")
         return
+    if args.command == "setup":
+        from .first import first_start
+
+        if not first_start(ask=False):
+            sys.exit(1)
+        print("The voice model is on this computer. Type: mertvox")
+        return
     if args.command == "doctor":
         from .doctor import doctor
 
@@ -67,17 +78,25 @@ def run():
             parser.error(str(error))
     import soundfile as sf
 
-    from .engine import TOGETHER, MertVox
-    from .studio import too_long
+    from .progress import Reading, start_engine
+    from .studio import HOME, silence, too_long
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    # The progress goes to stderr, so the output stays a clean list of files. In a terminal the libraries write to a log file instead.
+    quiet = silence(HOME / "last.log") if understands_codes(sys.stderr) else contextlib.nullcontext
     started = time.time()
     if args.command == "check":
         import numpy as np
 
-        engine = MertVox("tr", exact=args.exact)
-        wave = engine.say(CHECK_TEXT, "narrator", 1)
+        if args.exact:
+            from .engine import MertVox
+
+            engine = MertVox("tr", exact=True)
+        else:
+            engine = start_engine("tr", quiet=quiet, stream=sys.stderr)
+        with Reading(CHECK_TEXT, "tr", [1], stream=sys.stderr) as reading, quiet():
+            wave = engine.takes(CHECK_TEXT, "narrator", [1], progress=reading)[0]
         sf.write(out / "check.wav", wave, engine.sample_rate)
         seconds = len(wave) / engine.sample_rate
         reference = Path(__file__).parents[1] / "tests/reference_tr.wav"
@@ -93,19 +112,25 @@ def run():
         print(f"{'OK' if good else 'FAILED'} {seconds:.1f} s of speech, not identical to the reference. "
               f"{'This is normal without --exact, and on another GPU or PyTorch version.' if good else 'Expected 10-26 s.'} Listen to {out / 'check.wav'}")
         sys.exit(0 if good else 1)
-    engine = MertVox(args.lang, device=args.device, adapter=args.adapter)
-    lengths = {}
+    engine = start_engine(args.lang, args.adapter, args.device, quiet, sys.stderr)
+    from .engine import TOGETHER
+
+    lengths, work = {}, 0.0
     seeds = range(args.seed, args.seed + args.takes)
-    waves = (wave for i in range(0, len(seeds), TOGETHER)  # finished groups are saved before the next one starts
-             for wave in engine.takes(text, args.voice, seeds[i:i + TOGETHER], cleaned=False if args.no_clean else None))
-    for seed, wave in zip(seeds, waves):
-        if wave is None:
-            print(f"SKIPPED seed {seed}: this reading became too long. Use a shorter text", file=sys.stderr)
-            continue
-        path = out / f"{args.lang}-{Path(args.voice).stem if args.voice else 'default'}-{seed}.wav"
-        sf.write(path, wave, engine.sample_rate)
-        lengths[path] = len(wave) / engine.sample_rate
-        print(path, flush=True)
+    for i in range(0, len(seeds), TOGETHER):  # finished groups are saved before the next one starts
+        group = seeds[i:i + TOGETHER]
+        with Reading(text, args.lang, group, stream=sys.stderr) as reading, quiet():
+            waves = engine.takes(text, args.voice, group, cleaned=False if args.no_clean else None, progress=reading)
+        work += reading.took
+        for seed, wave in zip(group, waves):
+            if wave is None:
+                print(f"SKIPPED seed {seed}: this reading became too long. Use a shorter text", file=sys.stderr)
+                continue
+            path = out / f"{args.lang}-{Path(args.voice).stem if args.voice else 'default'}-{seed}.wav"
+            sf.write(path, wave, engine.sample_rate)
+            lengths[path] = len(wave) / engine.sample_rate
+            print(path, flush=True)
+    print(f"{len(lengths)} take{'s' * (len(lengths) != 1)}, {sum(lengths.values()):.0f} s of speech in {clock(work)}", file=sys.stderr)
     for path in too_long(lengths):
         print(f"CHECK {path}: much longer than the shortest take ({lengths[path]:.0f} s), the end may be broken")
 

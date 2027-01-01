@@ -8,43 +8,57 @@ MertVox 能像真人讲故事一样朗读短篇故事，支持 12 种语言。�
 
 |  |  |
 |---|---|
-| 电脑 | 搭载 Apple 芯片的 Mac，已在 24 GB 内存上测试。NVIDIA 显卡应该可以使用，但尚未测试。 |
-| Python | 3.10、3.11 或 3.12 版本 |
-| 下载 | 约 5.7 GB，只需一次 |
+| 电脑 | 搭载 Apple 芯片的 Mac（已测试，24 GB 内存），或 Windows、Linux 电脑，最好带 NVIDIA 显卡（应该可以运行，但还没有用真实语音测试过） |
+| 空间 | 磁盘约 10 GB。语音模型（5.1 GB）只需下载一次 |
 | 账号 | 免费的 Hugging Face 账号 |
 
 ## 安装
 
-1. 打开[模型页面](https://huggingface.co/mertturedu/mertvox)，登录并接受使用条件。只需做一次。
-2. 然后把下面几行复制到终端：
+1. 打开终端。**Mac:** 按 ⌘ 和空格，输入 `Terminal`，按回车。**Windows:** 按 Windows 键，输入 `PowerShell`，按回车。**Linux:** 同时按 Ctrl、Alt 和 T。
+2. 把适合你电脑的那一行复制进去，按回车：
+
+**macOS, Linux**
 
 ```bash
-git clone https://github.com/mertturedu/mertvox && cd mertvox
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -e .
-hf auth login
-mertvox check
+curl -fsSL https://raw.githubusercontent.com/mertturedu/mertvox/main/install.sh | sh
 ```
 
-**使用 Windows 或 Linux？** 请使用[适合您系统的命令](../README.md#install)（英文页面）。如果有问题，请运行 `mertvox doctor`。
+**Windows**
 
-`mertvox check` 会下载模型，试读一次，并显示 `OK`。
-
-每次打开新的终端窗口，先进入文件夹并启用环境：
-
-```bash
-cd mertvox && source .venv/bin/activate
+```powershell
+irm https://raw.githubusercontent.com/mertturedu/mertvox/main/install.ps1 | iex
 ```
 
-## 工作室
+需要几分钟。它会自带 Python 和适合你显卡的 PyTorch，不需要管理员权限。[其他安装方式](../README.md#other-ways-to-install)（英文页面）。
 
-用这个命令打开：
+3. 打开一个**新的**终端窗口，输入：
 
 ```bash
 mertvox
 ```
 
-写下一段文字，按回车键。MertVox 会朗读三遍，并播放第一个版本。每个版本听起来都不一样：听一听，留下最好的。
+## 第一次启动
+
+MertVox 会带你完成三个步骤，只需做一次：
+
+1. 用浏览器**登录** Hugging Face。账号免费。
+2. 在打开的页面上**接受条款**：点击 "Agree and access repository"。
+3. **下载**语音模型。进度条会显示还剩多少。可以用 Ctrl-C 停止，之后用 `mertvox setup` 继续。
+
+![MertVox 在终端里的启动画面](../docs/studio-start.png)
+
+## 工作室
+
+写下一段文字，按回车键。MertVox 会朗读三遍，并播放第一个版本。每个版本听起来都不一样：听一听，留下最好的。 每次朗读都有一个进度条。完成后，每次朗读会显示为一条声波和它的时长，连停顿也能看到。
+
+![三次朗读的进度和声波](../docs/studio-reading.png)
+
+| 按键 | 作用 |
+|---|---|
+| `/` | 打开命令菜单：用 ↑ ↓ 和回车选择 |
+| `↑` | 找回之前的文字 |
+| `Space` | 在 `/voice` 列表中试听声音 |
+| `Ctrl-C` | 停止朗读；按两次关闭工作室 |
 
 命令以 `/` 开头：
 
@@ -61,6 +75,7 @@ mertvox
 | `/open` | 打开存放 wav 文件的文件夹 |
 | `/file` | 朗读一个文本文件：`/file story.txt` |
 | `/set` | 显示并修改所有设置 |
+| `/setup` | 获取语音模型：登录、条款、下载 |
 | `/clear` | 清空屏幕 |
 | `/quit` | 关闭工作室 |
 
@@ -74,7 +89,6 @@ mertvox
 | `varen` | 土耳其语，低沉清晰的男声 |
 | `orvan` | 土耳其语，干净平稳的男声 |
 | `savrin` | 土耳其语，温暖生动的男声 |
-| `denvar` | 土耳其语，较年轻明亮的男声；以上四个声音在 0.6.0 版中更新 |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | 母语朗读者的说话方式；会根据语言自动选择 |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | 悲伤，适合安静的故事；新加入，听起来还有些沉闷 |
 | `donor` | 普通的英语录音，用于其他所有语言 |
@@ -102,11 +116,22 @@ wav 文件保存在 `output` 文件夹中。
 
 | 提示信息 | 怎么办 |
 |---|---|
-| `ACCESS NEEDED` | 在模型页面接受使用条件，然后运行 `hf auth login`。 |
+| `ACCESS NEEDED` | 在工作室里输入 `/setup`，或运行 `mertvox setup`。 |
 | `NO CONNECTION` | 检查网络连接，再试一次。中断的下载会继续。 |
 | `out of memory` | 关闭其他占用内存较多的程序，再试一次。 |
-| `command not found: mertvox` | 启用环境：`source .venv/bin/activate` |
+| `command not found: mertvox` | 打开一个新的终端窗口。如果还不行，请再次运行安装的那一行。 |
 | `the end may be broken` | 这个版本比其他的长很多。用 `/again` 重新生成。 |
+| 其他问题 | 运行 `mertvox doctor`：它会找出问题并告诉你怎么解决。 |
+
+## 更新和卸载
+
+要更新，请再次运行安装的那一行。要卸载 MertVox：
+
+```bash
+uv tool uninstall mertvox
+```
+
+语音模型在 `~/.cache/huggingface` 文件夹里。删除其中 `hub` 里的 `models--mertturedu--mertvox` 文件夹即可腾出空间。
 
 ## 需要了解
 

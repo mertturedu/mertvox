@@ -8,43 +8,57 @@ MertVox kısa hikâyeleri bir insan anlatıyormuş gibi seslendirir. 12 dil bili
 
 |  |  |
 |---|---|
-| Bilgisayar | Apple işlemcili Mac, 24 GB bellekle denendi. NVIDIA ekran kartlarında çalışması beklenir ama henüz denenmedi. |
-| Python | 3.10, 3.11 ya da 3.12 sürümü |
-| İndirme | Yaklaşık 5,7 GB, yalnız bir kez |
+| Bilgisayar | Apple işlemcili Mac (24 GB bellekle denendi) ya da Windows/Linux bilgisayar, en iyisi NVIDIA kartlı (çalışması beklenir, gerçek sesle henüz denenmedi) |
+| Yer | Diskte yaklaşık 10 GB. Ses modeli (5,1 GB) yalnız bir kez iner |
 | Hesap | Ücretsiz bir Hugging Face hesabı |
 
 ## Kurulum
 
-1. [Model sayfasını](https://huggingface.co/mertturedu/mertvox) aç, giriş yap ve koşulları kabul et. Bunu yalnız bir kez yaparsın.
-2. Sonra şu satırları terminale kopyala:
+1. Terminali aç. **Mac:** ⌘ ile boşluk tuşuna bas, `Terminal` yaz, Enter'a bas. **Windows:** Windows tuşuna bas, `PowerShell` yaz, Enter'a bas. **Linux:** Ctrl, Alt ve T tuşlarına birlikte bas.
+2. Bilgisayarına uygun satırı kopyalayıp terminale yapıştır, Enter'a bas:
+
+**macOS, Linux**
 
 ```bash
-git clone https://github.com/mertturedu/mertvox && cd mertvox
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -e .
-hf auth login
-mertvox check
+curl -fsSL https://raw.githubusercontent.com/mertturedu/mertvox/main/install.sh | sh
 ```
 
-**Windows ya da Linux mu?** [Sistemine uygun komutları](../README.md#install) kullan (İngilizce sayfa). Bir şey çalışmazsa `mertvox doctor` yaz.
+**Windows**
 
-`mertvox check` modeli indirir, bir deneme okuması yapar ve `OK` yazar.
-
-Her yeni terminal penceresinde önce klasöre gir ve ortamı aç:
-
-```bash
-cd mertvox && source .venv/bin/activate
+```powershell
+irm https://raw.githubusercontent.com/mertturedu/mertvox/main/install.ps1 | iex
 ```
 
-## Stüdyo
+Birkaç dakika sürer. Kendi Python'unu ve ekran kartına uygun PyTorch'u getirir, yönetici izni istemez. [Başka kurulum yolları](../README.md#other-ways-to-install) (İngilizce sayfa).
 
-Şu komutla açılır:
+3. **Yeni** bir terminal penceresi aç ve şunu yaz:
 
 ```bash
 mertvox
 ```
 
-Metnini yaz, Enter'a bas. MertVox onu üç kez okur ve ilk okumayı çalar. Her okuma farklıdır: dinle, en iyisini seç.
+## İlk açılış
+
+MertVox seni üç adımda hazırlar. Bunu yalnız bir kez yaparsın:
+
+1. Tarayıcınla Hugging Face'e **giriş yap**. Hesap ücretsizdir.
+2. Açılan sayfada **koşulları kabul et**: "Agree and access repository" düğmesine bas.
+3. Ses modelini **indir**. Çubuk ne kadar kaldığını gösterir. Ctrl-C ile durdurabilirsin; `mertvox setup` kaldığı yerden sürdürür.
+
+![MertVox'un terminaldeki açılış ekranı](../docs/studio-start.png)
+
+## Stüdyo
+
+Metnini yaz, Enter'a bas. MertVox onu üç kez okur ve ilk okumayı çalar. Her okuma farklıdır: dinle, en iyisini seç. Her okumanın ilerlemesini bir çubuk gösterir. Bitince her okuma, süresiyle birlikte bir ses dalgası olarak görünür; duraklarını bile görürsün.
+
+![Üç okuma, ilerlemeleri ve ses dalgaları](../docs/studio-reading.png)
+
+| Tuş | Ne yapar |
+|---|---|
+| `/` | komut menüsünü açar: ↑ ↓ ve Enter ile seç |
+| `↑` | önceki metni geri getirir |
+| `Space` | `/voice` listesinde seçili sesi çalar |
+| `Ctrl-C` | okumayı durdurur; iki kez basınca stüdyoyu kapatır |
 
 Komutlar `/` ile başlar:
 
@@ -61,6 +75,7 @@ Komutlar `/` ile başlar:
 | `/open` | wav dosyalarının klasörünü açar |
 | `/file` | bir metin dosyasını okur: `/file story.txt` |
 | `/set` | bütün ayarları gösterir ve değiştirir |
+| `/setup` | ses modelini getirir: giriş, koşullar, indirme |
 | `/clear` | ekranı temizler |
 | `/quit` | stüdyoyu kapatır |
 
@@ -74,7 +89,6 @@ Komutlar `/` ile başlar:
 | `varen` | Türkçe, tok ve net bir erkek sesi |
 | `orvan` | Türkçe, temiz ve dengeli bir erkek sesi |
 | `savrin` | Türkçe, sıcak ve canlı bir erkek sesi |
-| `denvar` | Türkçe, daha genç ve parlak bir erkek sesi; bu dört ses 0.6.0 ile yenilendi |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | ana dili o dil olan bir okuyucunun konuşma tarzı; dile göre kendiliğinden seçilir |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | hüzünlü, sakin hikâyeler için; yeni ve hâlâ biraz boğuk |
 | `donor` | düz bir İngilizce kayıt, geri kalan bütün dillerde kullanılır |
@@ -102,11 +116,22 @@ Wav dosyaları `output` klasöründedir.
 
 | İleti | Ne yapmalı |
 |---|---|
-| `ACCESS NEEDED` | Model sayfasında koşulları kabul et, sonra `hf auth login` komutunu çalıştır. |
+| `ACCESS NEEDED` | Stüdyoda `/setup` yaz ya da `mertvox setup` komutunu çalıştır. |
 | `NO CONNECTION` | İnternet bağlantını denetle ve yeniden dene. Yarım kalan indirme sürer. |
 | `out of memory` | Bellek isteyen öteki programları kapat ve yeniden dene. |
-| `command not found: mertvox` | Ortamı aç: `source .venv/bin/activate` |
+| `command not found: mertvox` | Yeni bir terminal penceresi aç. Yine olmazsa kurulum satırını yeniden çalıştır. |
 | `the end may be broken` | Bu okuma ötekilerden çok daha uzun. `/again` ile yenilerini yap. |
+| başka bir sorun | `mertvox doctor` komutunu çalıştır: sorunu bulur ve nasıl çözüleceğini söyler. |
+
+## Güncelleme ve kaldırma
+
+Güncellemek için kurulum satırını yeniden çalıştır. MertVox'u kaldırmak için:
+
+```bash
+uv tool uninstall mertvox
+```
+
+Ses modeli `~/.cache/huggingface` klasöründedir. Yerini geri kazanmak için oradaki `hub` içinden `models--mertturedu--mertvox` klasörünü sil.
 
 ## Bilmen iyi olur
 

@@ -8,43 +8,57 @@ MertVox reads short stories aloud the way a person tells them, in 12 languages. 
 
 |  |  |
 |---|---|
-| Computer | Apple Silicon Mac, tested with 24 GB of memory. NVIDIA graphics cards should work but are not tested yet. |
-| Python | Version 3.10, 3.11 or 3.12 |
-| Download | About 5.7 GB, only once |
+| Computer | A Mac with an Apple chip (tested, 24 GB of memory), or a Windows or Linux PC, best with an NVIDIA card (should work, not tested with the real voice yet) |
+| Space | About 10 GB on the disk. The voice model (5.1 GB) is downloaded only once |
 | Account | A free Hugging Face account |
 
 ## Install
 
-1. Open the [model page](https://huggingface.co/mertturedu/mertvox), log in and accept the conditions. You do this only once.
-2. Then copy these lines into the terminal:
+1. Open the terminal. **Mac:** press ⌘ and space, type `Terminal`, press Enter. **Windows:** press the Windows key, type `PowerShell`, press Enter. **Linux:** press Ctrl, Alt and T.
+2. Copy the line for your computer into it and press Enter:
+
+**macOS, Linux**
 
 ```bash
-git clone https://github.com/mertturedu/mertvox && cd mertvox
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -e .
-hf auth login
-mertvox check
+curl -fsSL https://raw.githubusercontent.com/mertturedu/mertvox/main/install.sh | sh
 ```
 
-**Windows or Linux?** Use the [commands for your system](../README.md#install). If something does not work, run `mertvox doctor`.
+**Windows**
 
-`mertvox check` downloads the model, makes a test reading and prints `OK`.
-
-In every new terminal window, go to the folder and switch the environment on first:
-
-```bash
-cd mertvox && source .venv/bin/activate
+```powershell
+irm https://raw.githubusercontent.com/mertturedu/mertvox/main/install.ps1 | iex
 ```
 
-## The studio
+This takes a few minutes. It brings its own Python and the right PyTorch for your graphics card, and needs no administrator rights. [Other ways to install](../README.md#other-ways-to-install).
 
-Open it with this command:
+3. Open a **new** terminal window and type:
 
 ```bash
 mertvox
 ```
 
-Write a text and press Enter. MertVox reads it three times and plays the first take. Every take sounds different: listen and keep the best one.
+## The first start
+
+MertVox leads you through three steps. You do this only once:
+
+1. **Log in** to Hugging Face with your browser. The account is free.
+2. **Accept the conditions** on the page that opens: press "Agree and access repository".
+3. **Download** the voice model. A bar shows how much is left. You can stop with Ctrl-C; `mertvox setup` continues later.
+
+![The start of MertVox in the terminal](../docs/studio-start.png)
+
+## The studio
+
+Write a text and press Enter. MertVox reads it three times and plays the first take. Every take sounds different: listen and keep the best one. A bar shows the progress of every take. Then each take appears as a sound wave with its length, and you can see the pauses.
+
+![Three takes with their progress and their sound waves](../docs/studio-reading.png)
+
+| Key | What it does |
+|---|---|
+| `/` | opens the menu of commands: choose with ↑ ↓ and Enter |
+| `↑` | brings back an earlier text |
+| `Space` | plays a voice in the list of `/voice` |
+| `Ctrl-C` | stops a reading; twice: closes the studio |
 
 Commands start with `/`:
 
@@ -61,6 +75,7 @@ Commands start with `/`:
 | `/open` | opens the folder with the wav files |
 | `/file` | reads a text file: `/file story.txt` |
 | `/set` | shows and changes all settings |
+| `/setup` | gets the voice model: login, conditions, download |
 | `/clear` | clears the screen |
 | `/quit` | closes the studio |
 
@@ -74,7 +89,6 @@ Commands start with `/`:
 | `varen` | Turkish, a deep and clear man |
 | `orvan` | Turkish, a man with a clean, even voice |
 | `savrin` | Turkish, a warm and lively man |
-| `denvar` | Turkish, a younger, bright man; these four voices are new in version 0.6.0 |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | the speaking style of a native reader; chosen automatically for the language |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | sad, for quiet stories; new, and still a little dull |
 | `donor` | a plain English recording, used for every other language |
@@ -102,11 +116,22 @@ The wav files are in the folder `output`.
 
 | Message | What to do |
 |---|---|
-| `ACCESS NEEDED` | Accept the conditions on the model page, then run `hf auth login`. |
+| `ACCESS NEEDED` | Type `/setup` in the studio, or run `mertvox setup`. |
 | `NO CONNECTION` | Check the internet connection and try again. A stopped download continues. |
 | `out of memory` | Close other large programs and try again. |
-| `command not found: mertvox` | Switch the environment on: `source .venv/bin/activate` |
+| `command not found: mertvox` | Open a new terminal window. If that does not help, run the line from the installation again. |
 | `the end may be broken` | This take is much longer than the others. Make new ones with `/again`. |
+| anything else | Run `mertvox doctor`: it finds the problem and says how to solve it. |
+
+## Update and remove
+
+To update, run the line from the installation again. To remove MertVox:
+
+```bash
+uv tool uninstall mertvox
+```
+
+The voice model is in the folder `~/.cache/huggingface`. Delete the folder `models--mertturedu--mertvox` in `hub` to get the space back.
 
 ## Good to know
 

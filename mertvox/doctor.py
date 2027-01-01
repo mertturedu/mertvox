@@ -135,31 +135,26 @@ def check_memory():
     except ImportError:
         return
     memory = psutil.virtual_memory()
-    free, text = memory.available / 1e9, f"{memory.available / 1e9:.0f} GB free of {memory.total / 1e9:.0f} GB"
+    free, text = memory.available / 1e9, f"{memory.available / 2**30:.0f} GB free of {memory.total / 2**30:.0f} GB"
     yield ("ok", "Memory", text, None) if free >= MEMORY else (
         "note", "Memory", text, f"close other large programs: about {MEMORY} GB should be free while the model loads")
 
 
 def check_model():
-    from huggingface_hub import HfApi, constants, get_token, snapshot_download
-    from huggingface_hub.errors import GatedRepoError, LocalEntryNotFoundError
+    from huggingface_hub import HfApi, constants, get_token
+    from huggingface_hub.errors import GatedRepoError
 
-    from .engine import MODEL_REPO, TURKISH_FILE
+    from .engine import MODEL_REPO, local_model
 
-    files = ["base/config.json", "base/model.safetensors", "base/audiovae.*", "base/tokenizer.json", TURKISH_FILE]
     own = os.environ.get("MERTVOX_MODEL")
-    try:
-        folder = Path(own or snapshot_download(MODEL_REPO, local_files_only=True))
-        missing = [name for name in files if not list(folder.glob(name))]
-    except LocalEntryNotFoundError:
-        folder, missing = None, files
+    folder, missing = local_model()
     if not missing:
         yield "ok", "Model", f"on this computer: {folder}", None
         return
     if own:
         yield "problem", "Model", f"MERTVOX_MODEL={own} is not complete; missing: {', '.join(missing)}", "correct or remove the environment variable MERTVOX_MODEL"
         return
-    yield "note", "Model", f"not downloaded yet ({DOWNLOAD} GB)", "it is downloaded with the first reading, or now: mertvox check"
+    yield "note", "Model", f"not downloaded yet ({DOWNLOAD} GB)", "get it now: mertvox setup"
     place = Path(constants.HF_HUB_CACHE)
     place = next(folder for folder in [place, *place.parents] if folder.exists())
     free = shutil.disk_usage(place).free / 1e9
@@ -167,15 +162,15 @@ def check_model():
         "problem", "Disk", f"only {free:.1f} GB free in {place}", "make space, or set the environment variable HF_HOME to a folder on another disk")
     page = f"https://huggingface.co/{MODEL_REPO}"
     if not get_token():
-        yield "problem", "Login", "you are not logged in to Hugging Face", f"open {page} , log in and accept the conditions, then run: hf auth login"
+        yield "note", "Login", "you are not logged in to Hugging Face yet", "'mertvox setup' helps with it"
         return
     try:
         HfApi().auth_check(MODEL_REPO)
         yield "ok", "Login", "the model is open to you", None
     except GatedRepoError:
-        yield "problem", "Login", "the model is still closed to you", f"open {page} with the same account and accept the conditions"
+        yield "problem", "Login", "the model is still closed to you", f"open {page} with the same account and accept the conditions, or: mertvox setup"
     except Exception as error:
-        yield "problem", "Login", f"could not be checked ({type(error).__name__})", "check the internet connection; if it works, run: hf auth login"
+        yield "problem", "Login", f"could not be checked ({type(error).__name__})", "check the internet connection; if it works, run: mertvox setup"
 
 
 def check_sound():

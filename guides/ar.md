@@ -10,45 +10,38 @@
 
 |  |  |
 |---|---|
-| الحاسوب | جهاز Mac بمعالج Apple Silicon، وقد جُرّب بذاكرة 24 غيغابايت. من المتوقع أن تعمل بطاقات NVIDIA، لكنها لم تُجرَّب بعد. |
-| Python | الإصدار 3.10 أو 3.11 أو 3.12 |
-| التنزيل | نحو 5.7 غيغابايت، مرة واحدة فقط |
+| الحاسوب | جهاز Mac بمعالج Apple (مجرَّب، بذاكرة 24 غيغابايت)، أو حاسوب بنظام Windows أو Linux، والأفضل ببطاقة NVIDIA (من المتوقع أن يعمل، لكنه لم يُجرَّب بعد بالصوت الحقيقي) |
+| المساحة | نحو 10 غيغابايت على القرص. يُنزَّل نموذج الصوت (5.1 غيغابايت) مرة واحدة فقط |
 | الحساب | حساب مجاني على Hugging Face |
 
 ## التثبيت
 
-1. افتح [صفحة النموذج](https://huggingface.co/mertturedu/mertvox) وسجّل الدخول واقبل الشروط. تفعل ذلك مرة واحدة فقط.
-2. ثم انسخ هذه الأسطر إلى الطرفية:
+1. افتح الطرفية. **Mac:** اضغط ⌘ مع المسافة، واكتب <code dir="ltr">Terminal</code>، ثم اضغط Enter. **Windows:** اضغط مفتاح Windows، واكتب <code dir="ltr">PowerShell</code>، ثم اضغط Enter. **Linux:** اضغط Ctrl وAlt وT معًا.
+2. انسخ إليها السطر المناسب لحاسوبك واضغط Enter:
+
+**macOS, Linux**
 
 </div>
 
 ```bash
-git clone https://github.com/mertturedu/mertvox && cd mertvox
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -e .
-hf auth login
-mertvox check
+curl -fsSL https://raw.githubusercontent.com/mertturedu/mertvox/main/install.sh | sh
 ```
 
 <div dir="rtl">
 
-**هل تستخدم Windows أو Linux؟** استعمل [الأوامر الخاصة بنظامك](../README.md#install) (الصفحة بالإنجليزية). إذا لم يعمل شيء ما، فشغّل <code dir="ltr">mertvox doctor</code>.
-
-الأمر <code dir="ltr">mertvox check</code> ينزّل النموذج ويجري قراءة تجريبية ويعرض <code dir="ltr">OK</code>.
-
-في كل نافذة طرفية جديدة، ادخل إلى المجلد أولًا وفعّل البيئة:
+**Windows**
 
 </div>
 
-```bash
-cd mertvox && source .venv/bin/activate
+```powershell
+irm https://raw.githubusercontent.com/mertturedu/mertvox/main/install.ps1 | iex
 ```
 
 <div dir="rtl">
 
-## الاستوديو
+يستغرق ذلك بضع دقائق. يجلب التثبيت نسخة Python الخاصة به وPyTorch المناسب لبطاقتك، ولا يحتاج إلى صلاحيات المدير. [طرق أخرى للتثبيت](../README.md#other-ways-to-install) (الصفحة بالإنجليزية).
 
-افتحه بهذا الأمر:
+3. افتح نافذة طرفية **جديدة** واكتب:
 
 </div>
 
@@ -58,7 +51,28 @@ mertvox
 
 <div dir="rtl">
 
-اكتب نصًا واضغط Enter. يقرؤه MertVox ثلاث مرات ويشغّل القراءة الأولى. كل قراءة تختلف عن الأخرى: استمع واحتفظ بالأفضل.
+## التشغيل الأول
+
+يقودك MertVox في ثلاث خطوات، مرة واحدة فقط:
+
+1. **سجّل الدخول** إلى Hugging Face من متصفحك. الحساب مجاني.
+2. **اقبل الشروط** في الصفحة التي تُفتح: اضغط "Agree and access repository".
+3. **نزّل** نموذج الصوت. يعرض الشريط ما تبقّى. يمكنك التوقف بـ Ctrl-C، ويتابع <code dir="ltr">mertvox setup</code> لاحقًا.
+
+![بداية MertVox في الطرفية](../docs/studio-start.png)
+
+## الاستوديو
+
+اكتب نصًا واضغط Enter. يقرؤه MertVox ثلاث مرات ويشغّل القراءة الأولى. كل قراءة تختلف عن الأخرى: استمع واحتفظ بالأفضل. يعرض شريطٌ تقدّم كل قراءة. ثم تظهر كل قراءة موجةً صوتية مع مدتها، وترى الوقفات فيها.
+
+![ثلاث قراءات مع تقدّمها وموجاتها الصوتية](../docs/studio-reading.png)
+
+| المفتاح | ماذا يفعل |
+|---|---|
+| <code dir="ltr">/</code> | يفتح قائمة الأوامر: اختر بـ ↑ ↓ وEnter |
+| <code dir="ltr">↑</code> | يعيد نصًا سابقًا |
+| <code dir="ltr">Space</code> | يُسمعك الصوت المحدد في قائمة <code dir="ltr">/voice</code> |
+| <code dir="ltr">Ctrl-C</code> | يوقف القراءة؛ مرتين: يغلق الاستوديو |
 
 تبدأ الأوامر بالعلامة <code dir="ltr">/</code>:
 
@@ -75,6 +89,7 @@ mertvox
 | <code dir="ltr">/open</code> | يفتح المجلد الذي فيه ملفات wav |
 | <code dir="ltr">/file</code> | يقرأ ملفًا نصيًا: <code dir="ltr">/file story.txt</code> |
 | <code dir="ltr">/set</code> | يعرض كل الإعدادات ويغيّرها |
+| <code dir="ltr">/setup</code> | يجلب نموذج الصوت: الدخول والشروط والتنزيل |
 | <code dir="ltr">/clear</code> | يمسح الشاشة |
 | <code dir="ltr">/quit</code> | يغلق الاستوديو |
 
@@ -88,7 +103,6 @@ mertvox
 | <code dir="ltr">varen</code> | بالتركية، صوت رجل عميق وواضح |
 | <code dir="ltr">orvan</code> | بالتركية، صوت رجل نقي ومتوازن |
 | <code dir="ltr">savrin</code> | بالتركية، صوت رجل دافئ وحيوي |
-| <code dir="ltr">denvar</code> | بالتركية، صوت رجل أصغر سنًا ومشرق؛ هذه الأصوات الأربعة جديدة في الإصدار 0.6.0 |
 | <code dir="ltr">en</code> <code dir="ltr">es</code> <code dir="ltr">pt</code> <code dir="ltr">de</code> <code dir="ltr">fr</code> <code dir="ltr">it</code> <code dir="ltr">ru</code> <code dir="ltr">ar</code> <code dir="ltr">ja</code> <code dir="ltr">zh</code> <code dir="ltr">id</code> | أسلوب كلام قارئ لغته الأم هي هذه اللغة؛ يُختار تلقائيًا بحسب اللغة |
 | <code dir="ltr">en-sad</code> <code dir="ltr">es-sad</code> <code dir="ltr">pt-sad</code> <code dir="ltr">de-sad</code> <code dir="ltr">fr-sad</code> <code dir="ltr">it-sad</code> <code dir="ltr">ru-sad</code> <code dir="ltr">ar-sad</code> <code dir="ltr">ja-sad</code> <code dir="ltr">zh-sad</code> <code dir="ltr">id-sad</code> | حزين، للقصص الهادئة؛ جديد وما زال مكتومًا قليلًا |
 | <code dir="ltr">donor</code> | تسجيل إنجليزي بسيط، يُستخدم لكل اللغات الأخرى |
@@ -120,11 +134,26 @@ mertvox say "سنخرج غدًا في الصباح الباكر، والطقس �
 
 | الرسالة | ما العمل |
 |---|---|
-| <code dir="ltr">ACCESS NEEDED</code> | اقبل الشروط في صفحة النموذج، ثم نفّذ <code dir="ltr">hf auth login</code>. |
+| <code dir="ltr">ACCESS NEEDED</code> | اكتب <code dir="ltr">/setup</code> في الاستوديو أو نفّذ <code dir="ltr">mertvox setup</code>. |
 | <code dir="ltr">NO CONNECTION</code> | تحقق من الاتصال بالإنترنت وحاول مرة أخرى. التنزيل المتوقف يُستأنف. |
 | <code dir="ltr">out of memory</code> | أغلق البرامج الكبيرة الأخرى وحاول مرة أخرى. |
-| <code dir="ltr">command not found: mertvox</code> | فعّل البيئة: <code dir="ltr">source .venv/bin/activate</code> |
+| <code dir="ltr">command not found: mertvox</code> | افتح نافذة طرفية جديدة. وإن لم يُفد ذلك، فشغّل سطر التثبيت مرة أخرى. |
 | <code dir="ltr">the end may be broken</code> | هذه القراءة أطول بكثير من غيرها. أنشئ قراءات جديدة بالأمر <code dir="ltr">/again</code>. |
+| أي شيء آخر | نفّذ <code dir="ltr">mertvox doctor</code>: يجد المشكلة ويقول كيف تُحل. |
+
+## التحديث والإزالة
+
+للتحديث، شغّل سطر التثبيت مرة أخرى. ولإزالة MertVox:
+
+</div>
+
+```bash
+uv tool uninstall mertvox
+```
+
+<div dir="rtl">
+
+نموذج الصوت موجود في المجلد <code dir="ltr">~/.cache/huggingface</code>. احذف المجلد <code dir="ltr">models--mertturedu--mertvox</code> داخل <code dir="ltr">hub</code> لاستعادة المساحة.
 
 ## من المفيد أن تعرف
 

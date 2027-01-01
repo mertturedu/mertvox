@@ -82,6 +82,19 @@ class SmallModelTest(unittest.TestCase):
         for i in (0, 2):
             self.assertEqual(len(found[i]), len(expected[i]))
 
+    def test_progress_is_reported_until_the_end(self):
+        loaded, heard = [], {}
+        with mock.patch.dict(os.environ, self.settings), contextlib.redirect_stderr(io.StringIO()):
+            reader = engine.MertVox("tr", progress=lambda done, total: loaded.append(done / total))
+            waves = reader.takes(TEXT, None, [5, 9], progress=lambda seed, seconds, state: heard.setdefault(seed, []).append((seconds, state)))
+        self.assertEqual(loaded, sorted(loaded))
+        self.assertGreater(loaded[-1], 0.9)
+        self.assertEqual(sorted(heard), [5, 9])
+        for seed, wave in zip([5, 9], waves):
+            self.assertEqual([state for _, state in heard[seed]][-1], "done")
+            self.assertIn("speaking", [state for _, state in heard[seed]])
+            self.assertGreaterEqual(heard[seed][-1][0], len(wave) / reader.sample_rate - 0.2)  # silence at both ends is cut later
+
     def test_lists_and_check(self):
         self.assertIn("narrator", self.command("voices"))
         shown = self.command("check", code=1)  # noise is not ten seconds of speech
@@ -90,8 +103,8 @@ class SmallModelTest(unittest.TestCase):
     def test_studio_through_a_pipe(self):
         lines = ["/lang tr", "/takes 2", "/set autoplay off", "/set out kayıtlar", TEXT, "/quit"]
         shown = self.command(stdin="\n".join(lines).encode())
-        self.assertIn("✳ MERTVOX STUDIO", shown)
-        self.assertIn("Takes", shown)
+        self.assertIn("MertVox Studio", shown)
+        self.assertIn("● Ready", shown)
         self.assertEqual(len(list((self.home / "kayıtlar").glob("*/take-*.wav"))), 2)
 
     def test_adapter_and_cleaner(self):
@@ -147,8 +160,8 @@ class DoctorTest(unittest.TestCase):
                 mock.patch("huggingface_hub.get_token", return_value=None), mock.patch.object(doctor, "DOWNLOAD", 10**9):
             os.environ.pop("MERTVOX_MODEL", None)
             report = self.report(doctor.check_model)
-        self.assertEqual({name: state for name, (state, _, _) in report.items()}, {"Model": "note", "Disk": "problem", "Login": "problem"})
-        self.assertIn("hf auth login", report["Login"][2])
+        self.assertEqual({name: state for name, (state, _, _) in report.items()}, {"Model": "note", "Disk": "problem", "Login": "note"})
+        self.assertIn("mertvox setup", report["Login"][2])
 
 
 if __name__ == "__main__":

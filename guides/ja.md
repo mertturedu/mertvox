@@ -8,43 +8,57 @@ MertVox は、短い物語を人が語るように読み上げます。12 の言
 
 |  |  |
 |---|---|
-| パソコン | Apple シリコン搭載の Mac（メモリ 24 GB で確認済み）。NVIDIA のグラフィックボードでも動く見込みですが、まだ試していません。 |
-| Python | バージョン 3.10、3.11、3.12 のいずれか |
-| ダウンロード | 約 5.7 GB（最初の 1 回だけ） |
+| パソコン | Apple チップ搭載の Mac（メモリ 24 GB で確認済み）、または Windows か Linux のパソコン。NVIDIA のカードがあると最適です（動く見込みですが、本物の声ではまだ試していません） |
+| 空き容量 | ディスクに約 10 GB。音声モデル（5.1 GB）のダウンロードは 1 回だけです |
 | アカウント | 無料の Hugging Face アカウント |
 
 ## インストール
 
-1. [モデルのページ](https://huggingface.co/mertturedu/mertvox)を開いてログインし、利用条件に同意します。この作業は 1 回だけです。
-2. 次に、この行をターミナルにコピーします。
+1. ターミナルを開きます。**Mac:** ⌘ とスペースを押し、`Terminal` と入力して Enter。**Windows:** Windows キーを押し、`PowerShell` と入力して Enter。**Linux:** Ctrl と Alt と T を押します。
+2. お使いのパソコン用の行をコピーして貼り付け、Enter を押します。
+
+**macOS, Linux**
 
 ```bash
-git clone https://github.com/mertturedu/mertvox && cd mertvox
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -e .
-hf auth login
-mertvox check
+curl -fsSL https://raw.githubusercontent.com/mertturedu/mertvox/main/install.sh | sh
 ```
 
-**Windows や Linux の場合：** [お使いのシステム用のコマンド](../README.md#install)（英語のページ）を使ってください。うまく動かないときは `mertvox doctor` を実行します。
+**Windows**
 
-`mertvox check` はモデルをダウンロードし、試しに読み上げて `OK` と表示します。
-
-新しいターミナルを開くたびに、まずフォルダに移動して環境を有効にします。
-
-```bash
-cd mertvox && source .venv/bin/activate
+```powershell
+irm https://raw.githubusercontent.com/mertturedu/mertvox/main/install.ps1 | iex
 ```
 
-## スタジオ
+数分かかります。専用の Python と、グラフィックボードに合う PyTorch も一緒に入ります。管理者権限は不要です。[ほかのインストール方法](../README.md#other-ways-to-install)（英語のページ）。
 
-このコマンドで開きます。
+3. **新しい**ターミナルを開いて、こう入力します。
 
 ```bash
 mertvox
 ```
 
-文章を書いて Enter を押します。MertVox が 3 回読み上げ、最初のテイクを再生します。テイクごとに聞こえ方が違うので、聞き比べて一番良いものを選んでください。
+## 最初の起動
+
+MertVox が 3 つの手順を案内します。この作業は 1 回だけです。
+
+1. ブラウザで Hugging Face に**ログイン**します。アカウントは無料です。
+2. 開いたページで**利用条件に同意**します。"Agree and access repository" を押してください。
+3. 音声モデルを**ダウンロード**します。残りの量はバーで分かります。Ctrl-C で止めても、`mertvox setup` で続きから再開できます。
+
+![ターミナルでの MertVox の起動画面](../docs/studio-start.png)
+
+## スタジオ
+
+文章を書いて Enter を押します。MertVox が 3 回読み上げ、最初のテイクを再生します。テイクごとに聞こえ方が違うので、聞き比べて一番良いものを選んでください。 テイクごとの進み具合がバーで表示されます。終わると、それぞれのテイクが長さと音の波形で表示され、間の位置も見えます。
+
+![3 つのテイクの進み具合と音の波形](../docs/studio-reading.png)
+
+| キー | はたらき |
+|---|---|
+| `/` | コマンドのメニューを開く。↑ ↓ と Enter で選ぶ |
+| `↑` | 前の文章を呼び出す |
+| `Space` | `/voice` の一覧で声を再生する |
+| `Ctrl-C` | 読み上げを止める。2 回押すとスタジオを閉じる |
 
 コマンドは `/` で始まります。
 
@@ -61,6 +75,7 @@ mertvox
 | `/open` | wav ファイルのフォルダを開く |
 | `/file` | テキストファイルを読む：`/file story.txt` |
 | `/set` | すべての設定を表示して変更する |
+| `/setup` | 音声モデルを用意する：ログイン、利用条件、ダウンロード |
 | `/clear` | 画面を消去する |
 | `/quit` | スタジオを閉じる |
 
@@ -74,7 +89,6 @@ mertvox
 | `varen` | トルコ語。低くはっきりした男性の声 |
 | `orvan` | トルコ語。澄んだ落ち着きのある男性の声 |
 | `savrin` | トルコ語。温かく生き生きした男性の声 |
-| `denvar` | トルコ語。若く明るい男性の声。この4つの声はバージョン0.6.0で新しくなりました |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | その言語を母語とする読み手の話し方。言語に合わせて自動で選ばれます |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | 悲しい声。静かな物語向け。新しい声で、まだ少しこもっています |
 | `donor` | 英語のふつうの録音。ほかのすべての言語で使われます |
@@ -102,11 +116,22 @@ wav ファイルは `output` フォルダに入ります。
 
 | メッセージ | 対処 |
 |---|---|
-| `ACCESS NEEDED` | モデルのページで利用条件に同意し、`hf auth login` を実行します。 |
+| `ACCESS NEEDED` | スタジオで `/setup` と入力するか、`mertvox setup` を実行します。 |
 | `NO CONNECTION` | インターネット接続を確認して、もう一度試します。止まったダウンロードは続きから再開します。 |
 | `out of memory` | ほかの重いプログラムを閉じて、もう一度試します。 |
-| `command not found: mertvox` | 環境を有効にします：`source .venv/bin/activate` |
+| `command not found: mertvox` | 新しいターミナルを開きます。それでもだめなら、インストールの行をもう一度実行します。 |
 | `the end may be broken` | このテイクはほかよりずっと長くなっています。`/again` で作り直してください。 |
+| そのほか | `mertvox doctor` を実行します。問題を見つけて、直し方を教えてくれます。 |
+
+## 更新と削除
+
+更新するには、インストールの行をもう一度実行します。MertVox を削除するには：
+
+```bash
+uv tool uninstall mertvox
+```
+
+音声モデルは `~/.cache/huggingface` フォルダにあります。容量を空けるには、`hub` の中の `models--mertturedu--mertvox` フォルダを削除します。
 
 ## 知っておいてほしいこと
 

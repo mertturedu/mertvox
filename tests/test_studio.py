@@ -27,8 +27,13 @@ class SmallEngine:
     def __init__(self, lang, adapter):
         self.lang, self.adapter, self.calls = lang, adapter, []
 
-    def takes(self, text, voice, seeds, cleaned=None):
-        return [self.say(text, voice, seed, cleaned) for seed in seeds]
+    def takes(self, text, voice, seeds, cleaned=None, progress=None):
+        waves = []
+        for seed in seeds:
+            progress(seed, 0.5, "speaking")
+            waves.append(self.say(text, voice, seed, cleaned))
+            progress(seed, 1.0, "done")
+        return waves
 
     def say(self, text, voice, seed, cleaned=None):
         self.calls.append((text, voice, seed, cleaned, self.lang))
@@ -176,12 +181,9 @@ class SystemTest(unittest.TestCase):
     def test_windows_parts_with_stand_ins(self):
         windows = mock.Mock()
         windows.windll.kernel32.GetUserDefaultUILanguage.return_value = 0x041F
-        keys = mock.Mock()
-        keys.kbhit.return_value = 1
-        with mock.patch.dict("sys.modules", {"ctypes": windows, "msvcrt": keys}), mock.patch.object(studio.os, "name", "nt"), \
+        with mock.patch.dict("sys.modules", {"ctypes": windows}), mock.patch.object(studio.os, "name", "nt"), \
                 mock.patch.dict("os.environ", {"LC_ALL": "", "LC_MESSAGES": "", "LANG": ""}), mock.patch("locale.getlocale", return_value=("Turkish_Türkiye", "1254")):
             self.assertEqual(studio.system_language(), "tr")
-            self.assertTrue(studio.more_lines_wait())
             self.assertEqual(studio.player()[0], sys.executable)
 
     @unittest.skipUnless(os.name == "nt", "Windows only")

@@ -8,43 +8,57 @@ MertVox membacakan cerita pendek seperti orang bercerita, dalam 12 bahasa. Semua
 
 |  |  |
 |---|---|
-| Komputer | Mac dengan Apple Silicon, sudah diuji dengan memori 24 GB. Kartu grafis NVIDIA seharusnya bisa dipakai, tetapi belum diuji. |
-| Python | Versi 3.10, 3.11, atau 3.12 |
-| Unduhan | Sekitar 5,7 GB, hanya sekali |
+| Komputer | Mac dengan chip Apple (sudah diuji, memori 24 GB), atau PC Windows atau Linux, sebaiknya dengan kartu NVIDIA (seharusnya bisa, belum diuji dengan suara asli) |
+| Ruang | Sekitar 10 GB di disk. Model suara (5,1 GB) hanya diunduh sekali |
 | Akun | Akun Hugging Face gratis |
 
 ## Pemasangan
 
-1. Buka [halaman model](https://huggingface.co/mertturedu/mertvox), masuk, lalu setujui syaratnya. Ini hanya dilakukan sekali.
-2. Lalu salin baris-baris ini ke terminal:
+1. Buka terminal. **Mac:** tekan ⌘ dan spasi, ketik `Terminal`, tekan Enter. **Windows:** tekan tombol Windows, ketik `PowerShell`, tekan Enter. **Linux:** tekan Ctrl, Alt, dan T.
+2. Salin baris untuk komputermu ke dalamnya, lalu tekan Enter:
+
+**macOS, Linux**
 
 ```bash
-git clone https://github.com/mertturedu/mertvox && cd mertvox
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -e .
-hf auth login
-mertvox check
+curl -fsSL https://raw.githubusercontent.com/mertturedu/mertvox/main/install.sh | sh
 ```
 
-**Windows atau Linux?** Gunakan [perintah untuk sistem Anda](../README.md#install) (halaman berbahasa Inggris). Jika ada yang tidak berfungsi, jalankan `mertvox doctor`.
+**Windows**
 
-`mertvox check` mengunduh model, membuat satu bacaan percobaan, dan menampilkan `OK`.
-
-Di setiap jendela terminal baru, masuk dulu ke foldernya dan aktifkan lingkungannya:
-
-```bash
-cd mertvox && source .venv/bin/activate
+```powershell
+irm https://raw.githubusercontent.com/mertturedu/mertvox/main/install.ps1 | iex
 ```
 
-## Studio
+Ini butuh beberapa menit. Python sendiri dan PyTorch yang cocok untuk kartu grafismu ikut terpasang, tanpa hak administrator. [Cara pemasangan lain](../README.md#other-ways-to-install) (halaman berbahasa Inggris).
 
-Buka dengan perintah ini:
+3. Buka jendela terminal **baru** dan ketik:
 
 ```bash
 mertvox
 ```
 
-Tulis teks, lalu tekan Enter. MertVox membacanya tiga kali dan memutar bacaan pertama. Setiap bacaan terdengar berbeda: dengarkan dan simpan yang terbaik.
+## Saat pertama dibuka
+
+MertVox memandumu dalam tiga langkah. Ini hanya dilakukan sekali:
+
+1. **Masuk** ke Hugging Face lewat peramban. Akunnya gratis.
+2. **Setujui ketentuannya** di halaman yang terbuka: tekan "Agree and access repository".
+3. **Unduh** model suara. Sebuah bilah menunjukkan sisa unduhan. Kamu bisa berhenti dengan Ctrl-C; `mertvox setup` melanjutkannya nanti.
+
+![Tampilan awal MertVox di terminal](../docs/studio-start.png)
+
+## Studio
+
+Tulis teks, lalu tekan Enter. MertVox membacanya tiga kali dan memutar bacaan pertama. Setiap bacaan terdengar berbeda: dengarkan dan simpan yang terbaik. Sebuah bilah menunjukkan kemajuan setiap rekaman. Setelah itu setiap rekaman tampil sebagai gelombang suara dengan durasinya, dan jedanya terlihat.
+
+![Tiga rekaman dengan kemajuan dan gelombang suaranya](../docs/studio-reading.png)
+
+| Tombol | Fungsinya |
+|---|---|
+| `/` | membuka menu perintah: pilih dengan ↑ ↓ dan Enter |
+| `↑` | memanggil kembali teks sebelumnya |
+| `Space` | memutar suara di daftar `/voice` |
+| `Ctrl-C` | menghentikan pembacaan; dua kali: menutup studio |
 
 Perintah diawali dengan `/`:
 
@@ -61,6 +75,7 @@ Perintah diawali dengan `/`:
 | `/open` | membuka folder berisi file wav |
 | `/file` | membaca file teks: `/file story.txt` |
 | `/set` | menampilkan dan mengubah semua pengaturan |
+| `/setup` | mengambil model suara: masuk, ketentuan, unduhan |
 | `/clear` | membersihkan layar |
 | `/quit` | menutup studio |
 
@@ -74,7 +89,6 @@ Perintah diawali dengan `/`:
 | `varen` | bahasa Turki, suara pria yang dalam dan jelas |
 | `orvan` | bahasa Turki, suara pria yang bersih dan stabil |
 | `savrin` | bahasa Turki, suara pria yang hangat dan hidup |
-| `denvar` | bahasa Turki, suara pria yang lebih muda dan cerah; keempat suara ini baru di versi 0.6.0 |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | gaya bicara penutur asli; dipilih otomatis sesuai bahasa |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | sedih, untuk cerita yang tenang; masih baru dan agak teredam |
 | `donor` | rekaman bahasa Inggris biasa, dipakai untuk semua bahasa lain |
@@ -102,11 +116,22 @@ File wav ada di folder `output`.
 
 | Pesan | Yang harus dilakukan |
 |---|---|
-| `ACCESS NEEDED` | Setujui syarat di halaman model, lalu jalankan `hf auth login`. |
+| `ACCESS NEEDED` | Ketik `/setup` di studio atau jalankan `mertvox setup`. |
 | `NO CONNECTION` | Periksa koneksi internet dan coba lagi. Unduhan yang terhenti akan dilanjutkan. |
 | `out of memory` | Tutup program besar lainnya dan coba lagi. |
-| `command not found: mertvox` | Aktifkan lingkungannya: `source .venv/bin/activate` |
+| `command not found: mertvox` | Buka jendela terminal baru. Jika tidak membantu, jalankan lagi baris pemasangan. |
 | `the end may be broken` | Bacaan ini jauh lebih panjang daripada yang lain. Buat yang baru dengan `/again`. |
+| hal lain | Jalankan `mertvox doctor`: ia menemukan masalahnya dan memberi tahu cara mengatasinya. |
+
+## Memperbarui dan menghapus
+
+Untuk memperbarui, jalankan lagi baris pemasangan. Untuk menghapus MertVox:
+
+```bash
+uv tool uninstall mertvox
+```
+
+Model suara ada di folder `~/.cache/huggingface`. Hapus folder `models--mertturedu--mertvox` di dalam `hub` untuk mendapatkan kembali ruangnya.
 
 ## Perlu diketahui
 

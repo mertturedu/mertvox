@@ -25,7 +25,53 @@ GUIDANCE, STEPS, TEMPERATURE = 1.5, 10, 0.8
 TOGETHER = 12  # takes made side by side at most. M5 Pro: 1, 3, 6, 12 takes give 3.5, 7, 9, 11 s of speech per second
 
 
-def _download(repo, env, files=None):
+def _reporter(progress):
+    """A progress bar for huggingface_hub that draws nothing and calls progress(bytes so far, bytes in total)."""
+    import threading
+
+    lock = threading.Lock()
+
+    class Bytes:
+        """Two of them are made for bytes: what came over the network, and what is in the files. The second one also counts what was already there."""
+
+        def __init__(self, *args, total=0, initial=0, unit="", desc="", **_):
+            self.iterable = args[0] if args else None
+            self.n, self.total, self.counts = initial, total or 0, unit == "B" and "Downloading" not in (desc or "")
+
+        def update(self, n=1):
+            with lock:
+                self.n += n or 0
+                if self.counts and self.total:
+                    progress(min(self.n, self.total), self.total)
+
+        def __iter__(self):
+            for thing in self.iterable or ():
+                yield thing
+                self.update()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *error):
+            pass
+
+        def __getattr__(self, name):  # close, refresh, set_description and so on
+            if name.startswith("__"):
+                raise AttributeError(name)
+            return lambda *args, **options: None
+
+        @staticmethod
+        def get_lock():
+            return lock
+
+        @staticmethod
+        def set_lock(_):
+            pass
+
+    return Bytes
+
+
+def _download(repo, env, files=None, progress=None):
     """Local folder from the environment variable `env`, else the Hugging Face cache (downloads once, resumes)."""
     if os.environ.get(env):
         folder = Path(os.environ[env])
@@ -37,18 +83,31 @@ def _download(repo, env, files=None):
     from huggingface_hub.errors import GatedRepoError, LocalEntryNotFoundError
 
     try:
-        return Path(snapshot_download(repo, allow_patterns=files))
+        return Path(snapshot_download(repo, allow_patterns=files, **({"tqdm_class": _reporter(progress)} if progress else {})))
     except (GatedRepoError, LocalEntryNotFoundError) as error:
         if isinstance(error, LocalEntryNotFoundError) and not isinstance(error.__cause__, GatedRepoError):
             raise SystemExit("NO CONNECTION to huggingface.co and the model is not on this computer yet. Check the internet "
                              "connection and run the same command again; a stopped download continues.") from None
         raise SystemExit(f"ACCESS NEEDED: 1) open https://huggingface.co/{repo} , log in and accept the access conditions  "
-                         "2) run: hf auth login  3) run the same command again") from None
+                         "2) run: mertvox setup") from None
 
 
-def model_folder():
-    """Folder with the model files; downloads them the first time (5.1 GB)."""
-    return _download(MODEL_REPO, "MERTVOX_MODEL", ["base/*", TURKISH_FILE])
+def model_folder(progress=None):
+    """Folder with the model files; downloads them the first time (5.1 GB). progress: a function (bytes so far, bytes in total)."""
+    return _download(MODEL_REPO, "MERTVOX_MODEL", ["base/*", TURKISH_FILE], progress)
+
+
+def local_model():
+    """Where the model is on this computer (or None), and the names of the files that are missing. Downloads nothing."""
+    from huggingface_hub import snapshot_download
+    from huggingface_hub.errors import LocalEntryNotFoundError
+
+    files = ["base/config.json", "base/model.safetensors", "base/audiovae.*", "base/tokenizer.json", TURKISH_FILE]
+    try:
+        folder = Path(os.environ.get("MERTVOX_MODEL") or snapshot_download(MODEL_REPO, local_files_only=True))
+    except LocalEntryNotFoundError:
+        return None, files
+    return folder, [name for name in files if not list(folder.glob(name))]
 
 
 def adapters(lang, adapter=None):
@@ -59,14 +118,15 @@ def adapters(lang, adapter=None):
 
 
 class MertVox:
-    def __init__(self, lang="en", device=None, exact=False, adapter=None, original=False, dtype=None, compile=False):
+    def __init__(self, lang="en", device=None, exact=False, adapter=None, original=False, dtype=None, compile=False, progress=None):
         """device: "cuda", "mps" or "cpu"; default: the environment variable MERTVOX_DEVICE, else the best one of this computer.
         original=True runs the voxcpm package itself: slower, about twice the memory, and the readings of version 0.6.0
         for the same seed. Without it fast.py does the same calculations; rounding differs, so a seed gives another take.
         exact=True (includes original) blends the full Turkish model from the folder MERTVOX_FULL (see NOTICE) and reproduces tests/reference_tr.wav.
         dtype: float16 on graphics cards if not given (bfloat16 rounds more, see LESSONS.md); the processor always uses float32. compile=True: torch.compile, for NVIDIA GPUs, not tested yet.
         adapter: your own LoRA file from training/train_mac.py. For Turkish it is added on top of the built-in adapter, for
-        other languages it replaces it (the training tool starts from plain VoxCPM2)."""
+        other languages it replaces it (the training tool starts from plain VoxCPM2).
+        progress: a function (bytes so far, bytes in total) that is called while the model is loaded."""
         self.lang = lang = lang.lower().replace("_", "-")
         folder = model_folder()
         base = folder / "base"
@@ -87,7 +147,7 @@ class MertVox:
                 dtype = torch.float32
             files = [folder / TURKISH_FILE if file == TURKISH_FILE else file for file in adapters(lang, adapter)]
             self.fast = FastVoxCPM2(base, files, plan.device, dtype, CACHE, math=ProcessorMath() if plan.device == "cpu" else None,
-                                    away=ProcessorMath() if plan.split else None, compile=compile)
+                                    away=ProcessorMath() if plan.split else None, compile=compile, progress=progress)
             self.sample_rate = self.fast.sample_rate
             self.free()
             return
@@ -173,33 +233,38 @@ class MertVox:
         """
         return self.takes(text, voice, [seed], cleaned)[0]
 
-    def takes(self, text, voice=None, seeds=(1, 2, 3), cleaned=None):
+    def takes(self, text, voice=None, seeds=(1, 2, 3), cleaned=None, progress=None):
         """Several readings of one text, one per seed, made side by side: much faster than one after the other.
-        A reading that did not fit into the cache is None; if none of them fits there is a ValueError."""
+        A reading that did not fit into the cache is None; if none of them fits there is a ValueError.
+        progress: a function (seed, seconds of speech so far, state), called all the time; state is "speaking", "ended" or "done"."""
         path = check_input(text, self.lang, voice)
         own = voices().get(voice or "", {})
         guidance = own.get("guidance", GUIDANCE)
         if self.fast:
             waves = [wave for i in range(0, len(seeds), TOGETHER)
-                     for wave in self._together(text, path, seeds[i:i + TOGETHER], guidance)]
+                     for wave in self._together(text, path, seeds[i:i + TOGETHER], guidance, progress)]
             if all(wave is None for wave in waves):
                 raise ValueError("KV cache is full: the text is too long for one reading, split it")
         else:
-            waves = [self._original(text, path, seed, guidance) for seed in seeds]
+            waves = []
+            for seed in seeds:
+                waves.append(self._original(text, path, seed, guidance))
+                if progress:
+                    progress(seed, len(waves[-1]) / self.sample_rate, "done")
         self.free()
         return [None if wave is None else self._finish(wave, own, cleaned) for wave in waves]
 
-    def _together(self, text, path, seeds, guidance):
+    def _together(self, text, path, seeds, guidance, progress=None):
         """Read side by side; in smaller groups if the memory of the graphics card is not enough."""
         try:
-            return self.fast.read(text, path, seeds, guidance, STEPS, TEMPERATURE)
+            return self.fast.read(text, path, seeds, guidance, STEPS, TEMPERATURE, progress)
         except RuntimeError as error:
             if "out of memory" not in str(error) or len(seeds) == 1:
                 raise
         self.fast.forget()
         self.free()
         half = len(seeds) // 2
-        return self._together(text, path, seeds[:half], guidance) + self._together(text, path, seeds[half:], guidance)
+        return self._together(text, path, seeds[:half], guidance, progress) + self._together(text, path, seeds[half:], guidance, progress)
 
     def _original(self, text, path, seed, guidance):
         torch.manual_seed(seed)
