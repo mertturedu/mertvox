@@ -39,7 +39,7 @@ Measured by software only; nobody has listened yet. 41 recordings (Kyutai donati
 - **The Turkish adapter steadies English too.** Without it there were 84 (1.5) and 51 (2.0) wrong words, mostly from readings that broke or jumped in pitch.
 - **Count the broken readings, not only the average.** Several studio recordings had the best average score but broke in 10 to 20 % of the readings. The chosen five: 198 of 200 without lost words, jumps in pitch or pauses over 2.2 seconds.
 - **A recording without pauses gives readings without pauses.** One long sentence, read without a break, made the engine rush on between sentences.
-- The old voice `en` passed the same check in 6 of 12 readings at guidance 1.5 and in 9 of 12 at 2.0. It was chosen by ear, so it did not change.
+- The old voice `en` passed the same check in 6 of 12 readings at guidance 1.5 and in 9 of 12 at 2.0. Since version 0.10.1 `en` and `en-sad` read at 2.0 too: 58 of 60 readings of four texts passed (29 of 30 each). The two others had one pause that was too long.
 
 ## What did not work
 

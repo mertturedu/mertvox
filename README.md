@@ -140,6 +140,7 @@ Native speakers are welcome: open an issue and say how it sounds, or correct the
 - The three male voices for Turkish, `varen`, `orvan` and `savrin`, are new since version 0.6.0. Software found every word right in all 18 readings of two texts. One listener called them good, but too fast and still recognisable as AI; the pauses are longer since then. A fourth voice, `denvar`, was removed in 0.8.0 because it sounded like a machine. The donors are not Turkish speakers, so a slight accent is possible. `savrin` hisses more than the other two.
 - Since version 0.9.0 `varen` has small weights of its own (72 MB) that learned from recorded Turkish conversations. In two blind pairs one listener chose them both times, and called the difference small; for `savrin` the old weights were as good, so the other voices did not change.
 - The five named English voices, `zelya`, `nerisa`, `velmira` (women), `corvan` and `kaelor` (men), are new in version 0.10.0. Software found no lost words, no jumps in pitch and no pause over 2.2 seconds in 198 of 200 readings of nine texts. **Nobody has judged them by ear yet.**
+- Since version 0.10.1 the English voices `en` and `en-sad` read more steadily: software found 58 of 60 readings of four texts in order, the other two had one pause that was too long. Nobody has judged the change by ear yet.
 - The sad voices (`en-sad` and so on) are still a little dull and tired. They are being improved.
 
 ## Improve it

@@ -1,5 +1,5 @@
 __all__ = ["MertVox", "voices"]
-__version__ = "0.10.0"
+__version__ = "0.10.1"
 
 
 def __getattr__(name):

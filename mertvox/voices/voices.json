@@ -44,6 +44,7 @@
   "en": {
     "about": "Native speaking style, English. Default for \"en\".",
     "made_for": "en",
+    "guidance": 2.0,
     "source": "Speaking style: Amanda Friday, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
   },
   "es": {
@@ -99,6 +100,7 @@
   "en-sad": {
     "about": "Sad, for quiet stories, English.",
     "made_for": "en",
+    "guidance": 2.0,
     "source": "Speaking style: Kirsten Wever, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
   },
   "zelya": {
