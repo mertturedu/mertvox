@@ -112,7 +112,7 @@ class Reading:
         return self.live.__exit__(*error)
 
 
-def start_engine(lang, adapter=None, device=None, quiet=contextlib.nullcontext, stream=None):
+def start_engine(lang, adapter=None, device=None, quiet=contextlib.nullcontext, stream=None, voice=None):
     """Start PyTorch, get the model if it is not here yet, and load it, each with its progress. quiet: where the libraries may write."""
     with Step("Starting PyTorch", stream=stream), quiet():
         from .engine import MertVox, local_model, model_folder
@@ -120,4 +120,4 @@ def start_engine(lang, adapter=None, device=None, quiet=contextlib.nullcontext, 
         with Step("Downloading the model", "GB", stream) as step, quiet():
             model_folder(step)
     with Step("Loading the voice model", "GB", stream) as step, quiet():
-        return MertVox(lang, device=device, adapter=adapter, progress=step)
+        return MertVox(lang, device=device, adapter=adapter, progress=step, voice=voice)

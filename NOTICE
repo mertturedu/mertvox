@@ -9,6 +9,14 @@ Models
 - Trendyol-TTS, Trendyol, MIT: https://huggingface.co/Trendyol/Trendyol-TTS
   mertvox-turkish.safetensors is its LoRA adapter with the strength changed to 0.3. Its authors describe it as a research release trained
   on a private dataset: check that it fits your use.
+- mertvox-varen.safetensors: our own small LoRA on top of the two, used only for the Turkish voice varen. It learned how people talk from these
+  recordings; no recording is part of this project, and no speaker's voice is offered as a voice. The people and publishers below did not review
+  or endorse it.
+  - Tuhaf Gelecek Podcast, season 2, episodes 1-12, Tuhaf Studio (Ahmet Alphan Sabancı, Sabri Erkan Sabancı), CC BY 4.0
+    (https://creativecommons.org/licenses/by/4.0/), https://archive.org/details/tgp-s02e01 to tgp-s02e12; changed: cut into clips, mono, 24 kHz
+  - Developed using Basis Conversations 1500, published by Basis:
+    https://huggingface.co/datasets/basis-ai/basis-conversations-1500 , revision 05a19e06b5eed44d701a8860b7e2336a44f762dd (Turkish part)
+  - Antalia voice corpus, Patientdesk.ai, CC BY 4.0: https://huggingface.co/datasets/cloud0day3/antalia-voice-corpus (120 clips)
 
 Built-in voices (made with voice conversion; changed from the originals)
 - narrator, joy: speaking style from recordings by Leyla Tekül, Storybooks Canada, CC BY

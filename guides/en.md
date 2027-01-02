@@ -9,7 +9,7 @@ MertVox reads short stories aloud the way a person tells them, in 12 languages. 
 |  |  |
 |---|---|
 | Computer | A Mac with an Apple chip (tested, 24 GB of memory), or a Windows or Linux PC, best with an NVIDIA card (should work, not tested with the real voice yet) |
-| Space | About 10 GB on the disk. The voice model (5.1 GB) is downloaded only once |
+| Space | About 10 GB on the disk. The voice model (5.2 GB) is downloaded only once |
 | Account | A free Hugging Face account |
 
 ## Install

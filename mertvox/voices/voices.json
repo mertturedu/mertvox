@@ -18,6 +18,7 @@
     "about": "Deep, clear male voice, Turkish.",
     "made_for": "tr",
     "guidance": 2.0,
+    "adapter": "mertvox-varen.safetensors",
     "longest_pause": 0.9,
     "source": "The plain recording of donor thepolishdane, Kyutai voice donations (CC0)."
   },

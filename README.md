@@ -26,7 +26,7 @@ Then open a **new** terminal window and type:
 mertvox
 ```
 
-The first start leads you through the rest, once: log in to Hugging Face (free), accept the conditions of the [model](https://huggingface.co/mertturedu/mertvox), download it (5.1 GB).
+The first start leads you through the rest, once: log in to Hugging Face (free), accept the conditions of the [model](https://huggingface.co/mertturedu/mertvox), download it (5.2 GB).
 
 ![The start of MertVox in the terminal](docs/studio-start.png)
 
@@ -137,6 +137,7 @@ Native speakers are welcome: open an issue and say how it sounds, or correct the
 - One reading is limited to 600 characters, or 300 in Arabic, Japanese, Chinese and similar scripts. Split longer texts at a paragraph.
 - The model adds a soft hiss in some languages. MertVox removes it by default, together with the hum in long pauses. Turkish does not need it.
 - The three male voices for Turkish, `varen`, `orvan` and `savrin`, are new since version 0.6.0. Software found every word right in all 18 readings of two texts. One listener called them good, but too fast and still recognisable as AI; the pauses are longer since then. A fourth voice, `denvar`, was removed in 0.8.0 because it sounded like a machine. The donors are not Turkish speakers, so a slight accent is possible. `savrin` hisses more than the other two.
+- Since version 0.9.0 `varen` has small weights of its own (72 MB) that learned from recorded Turkish conversations. In two blind pairs one listener chose them both times, and called the difference small; for `savrin` the old weights were as good, so the other voices did not change.
 - The sad voices (`en-sad` and so on) are still a little dull and tired. They are being improved.
 
 ## Improve it
@@ -149,4 +150,4 @@ Do not imitate a real person without permission. Tell your listeners that the vo
 
 ## Credits and licence
 
-Apache-2.0, copyright 2026 Mert Türedü. MertVox builds on [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) by OpenBMB and, for Turkish, English, Portuguese, French and Italian, on a third-party Turkish adapter at strength 0.3. These and the voice recordings are credited in [NOTICE](NOTICE); keep that file when you share your version, and read it before you decide whether the adapter fits your use.
+Apache-2.0, copyright 2026 Mert Türedü. MertVox builds on [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) by OpenBMB and, for Turkish, English, Portuguese, French and Italian, on a third-party Turkish adapter at strength 0.3. The weights of `varen` learned from the Tuhaf Gelecek podcast (CC BY 4.0), Basis Conversations 1500 and the Antalia voice corpus (CC BY 4.0). These and the voice recordings are credited in [NOTICE](NOTICE); keep that file when you share your version, and read it before you decide whether the adapter fits your use.

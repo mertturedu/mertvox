@@ -9,7 +9,7 @@ MertVox kısa hikâyeleri bir insan anlatıyormuş gibi seslendirir. 12 dil bili
 |  |  |
 |---|---|
 | Bilgisayar | Apple işlemcili Mac (24 GB bellekle denendi) ya da Windows/Linux bilgisayar, en iyisi NVIDIA kartlı (çalışması beklenir, gerçek sesle henüz denenmedi) |
-| Yer | Diskte yaklaşık 10 GB. Ses modeli (5,1 GB) yalnız bir kez iner |
+| Yer | Diskte yaklaşık 10 GB. Ses modeli (5,2 GB) yalnız bir kez iner |
 | Hesap | Ücretsiz bir Hugging Face hesabı |
 
 ## Kurulum

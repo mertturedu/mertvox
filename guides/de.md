@@ -9,7 +9,7 @@ MertVox liest kurze Geschichten so vor, wie ein Mensch sie erzählt, in 12 Sprac
 |  |  |
 |---|---|
 | Computer | Ein Mac mit Apple-Chip (getestet, 24 GB Arbeitsspeicher) oder ein PC mit Windows oder Linux, am besten mit NVIDIA-Karte (sollte laufen, mit der echten Stimme noch nicht getestet) |
-| Platz | Etwa 10 GB auf der Festplatte. Das Sprachmodell (5,1 GB) wird nur einmal geladen |
+| Platz | Etwa 10 GB auf der Festplatte. Das Sprachmodell (5,2 GB) wird nur einmal geladen |
 | Konto | Ein kostenloses Hugging-Face-Konto |
 
 ## Installation

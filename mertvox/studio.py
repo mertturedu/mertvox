@@ -195,7 +195,7 @@ def silence(path):
 
 class Studio:
     def __init__(self, home=HOME, engine=None):
-        """engine: a function (lang, adapter) that returns the voice engine; tests give a small one."""
+        """engine: a function (lang, adapter, voice) that returns the voice engine; tests give a small one."""
         self.home = home
         self.build = engine or self._real_engine
         self.engine = self.loaded = self.sound = self.log = self.line = None
@@ -319,22 +319,22 @@ class Studio:
             self.log = silence(self.home / "last.log")
         return self.log()
 
-    def _real_engine(self, lang, adapter):
-        engine = start_engine(lang, adapter, quiet=self._quiet)
+    def _real_engine(self, lang, adapter, voice):
+        engine = start_engine(lang, adapter, quiet=self._quiet, voice=voice)
         if engine.warning:  # what the engine prints goes to the log file
             print("  " + engine.warning)
         return engine
 
-    def _prepare(self, lang):
+    def _prepare(self, lang, voice):
         adapter = None if self.settings["adapter"] == "none" else self.settings["adapter"]
-        key = (lang, adapter)
+        key = (lang, adapter, voice)
         if self.loaded and self.loaded != key:
             from .engine import adapters
 
             if adapters(*self.loaded) != adapters(*key):
                 self.engine = self.loaded = None  # give the memory back before the next one is loaded
         if self.engine is None:
-            self.engine = self.build(lang, adapter)
+            self.engine = self.build(lang, adapter, voice)
         self.engine.lang, self.loaded = lang, key
 
     def read(self, text, again=False):
@@ -342,7 +342,7 @@ class Studio:
 
         lang, voice = self.settings["lang"], self.voice
         check_input(text, lang, voice)
-        self._prepare(lang)
+        self._prepare(lang, voice)
         if not again:
             self.text, self.lengths, self.waves = text, {}, {}
             self.folder = Path(self.settings["out"]) / folder_name(text)

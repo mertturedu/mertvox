@@ -36,7 +36,7 @@ The user must do this part once, in their own terminal: `mertvox setup`. It open
 mertvox check
 ```
 
-Expect: a line that starts with `OK`. The first run downloads 5.1 GB and continues if it is interrupted; run it in the background. "not identical to the reference" is normal here. On an Apple Silicon Mac `mertvox check --exact` can print `OK identical to the reference`; it needs the full Turkish model (source: `NOTICE`) in the folder `MERTVOX_FULL` and is only for people who change `engine.py`.
+Expect: a line that starts with `OK`. The first run downloads 5.2 GB and continues if it is interrupted; run it in the background. "not identical to the reference" is normal here. On an Apple Silicon Mac `mertvox check --exact` can print `OK identical to the reference`; it needs the full Turkish model (source: `NOTICE`) in the folder `MERTVOX_FULL` and is only for people who change `engine.py`.
 
 ## 4. Speak
 

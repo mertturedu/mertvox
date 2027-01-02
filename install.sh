@@ -39,4 +39,4 @@ say "3 of 3  A look at this computer"
 mertvox doctor || true
 
 say "Done. Open a new terminal window and type:  mertvox"
-echo "  The first start helps you to log in to Hugging Face and downloads the voice model (5.1 GB, once)."
+echo "  The first start helps you to log in to Hugging Face and downloads the voice model (5.2 GB, once)."

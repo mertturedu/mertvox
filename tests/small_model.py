@@ -49,7 +49,8 @@ def make(folder):
     torch.save({name[10:]: value for name, value in weights.items() if name.startswith("audio_vae.")}, base / "audiovae.pth")
     save_file({name: value for name, value in weights.items() if not name.startswith("audio_vae.")}, str(base / "model.safetensors"))
     name = "base_lm.layers.0.self_attn.q_proj"
-    save_file({f"{name}.lora_A": torch.randn(2, 32), f"{name}.lora_B": torch.randn(2048, 2)}, str(Path(folder) / "mertvox-turkish.safetensors"))
+    for file in ("mertvox-turkish.safetensors", "mertvox-varen.safetensors"):
+        save_file({f"{name}.lora_A": torch.randn(2, 32), f"{name}.lora_B": torch.randn(2048, 2)}, str(Path(folder) / file))
 
 
 def tokenizer_stub():

@@ -9,7 +9,7 @@ O MertVox lê histórias curtas em voz alta como uma pessoa contaria, em 12 idio
 |  |  |
 |---|---|
 | Computador | Um Mac com chip da Apple (testado, 24 GB de memória) ou um PC com Windows ou Linux, de preferência com placa NVIDIA (deve funcionar, ainda não testado com a voz real) |
-| Espaço | Cerca de 10 GB no disco. O modelo de voz (5,1 GB) é baixado uma única vez |
+| Espaço | Cerca de 10 GB no disco. O modelo de voz (5,2 GB) é baixado uma única vez |
 | Conta | Uma conta gratuita no Hugging Face |
 
 ## Instalação

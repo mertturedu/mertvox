@@ -5,7 +5,7 @@ import webbrowser
 
 from .screen import WAVES, Live, clock, paint
 
-SIZE = "5.1 GB"
+SIZE = "5.2 GB"
 
 
 def access():

@@ -9,7 +9,7 @@ MertVox membacakan cerita pendek seperti orang bercerita, dalam 12 bahasa. Semua
 |  |  |
 |---|---|
 | Komputer | Mac dengan chip Apple (sudah diuji, memori 24 GB), atau PC Windows atau Linux, sebaiknya dengan kartu NVIDIA (seharusnya bisa, belum diuji dengan suara asli) |
-| Ruang | Sekitar 10 GB di disk. Model suara (5,1 GB) hanya diunduh sekali |
+| Ruang | Sekitar 10 GB di disk. Model suara (5,2 GB) hanya diunduh sekali |
 | Akun | Akun Hugging Face gratis |
 
 ## Pemasangan

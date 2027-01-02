@@ -9,7 +9,7 @@ MertVox lit de courtes histoires à voix haute, comme une personne les racontera
 |  |  |
 |---|---|
 | Ordinateur | Un Mac avec une puce Apple (testé, 24 Go de mémoire) ou un PC sous Windows ou Linux, de préférence avec une carte NVIDIA (devrait fonctionner, pas encore testé avec la vraie voix) |
-| Place | Environ 10 Go sur le disque. Le modèle de voix (5,1 Go) n'est téléchargé qu'une fois |
+| Place | Environ 10 Go sur le disque. Le modèle de voix (5,2 Go) n'est téléchargé qu'une fois |
 | Compte | Un compte Hugging Face gratuit |
 
 ## Installation

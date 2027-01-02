@@ -31,5 +31,5 @@
     mertvox doctor
 
     Say "Done. Open a new terminal window and type:  mertvox"
-    Write-Host "  The first start helps you to log in to Hugging Face and downloads the voice model (5.1 GB, once)."
+    Write-Host "  The first start helps you to log in to Hugging Face and downloads the voice model (5.2 GB, once)."
 }

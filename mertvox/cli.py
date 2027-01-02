@@ -41,7 +41,7 @@ def run():
     say.add_argument("--out", default="output", help="folder for the wav files. Default: output")
     say.add_argument("--no-clean", action="store_true", help="keep the raw sound of the model (the cleaner is off for Turkish anyway)")
     commands.add_parser("voices", help="list the built-in voices")
-    commands.add_parser("setup", help="get the voice model: log in to Hugging Face, accept the conditions, download 5.1 GB, once")
+    commands.add_parser("setup", help="get the voice model: log in to Hugging Face, accept the conditions, download 5.2 GB, once")
     commands.add_parser("doctor", help="look for problems: PyTorch, graphics card, memory, model, login. Downloads nothing")
     check = commands.add_parser("check", help="make the reference reading and compare it: is the installation right?")
     check.add_argument("--out", default="output")
@@ -112,7 +112,7 @@ def run():
         print(f"{'OK' if good else 'FAILED'} {seconds:.1f} s of speech, not identical to the reference. "
               f"{'This is normal without --exact, and on another GPU or PyTorch version.' if good else 'Expected 10-26 s.'} Listen to {out / 'check.wav'}")
         sys.exit(0 if good else 1)
-    engine = start_engine(args.lang, args.adapter, args.device, quiet, sys.stderr)
+    engine = start_engine(args.lang, args.adapter, args.device, quiet, sys.stderr, args.voice)
     from .engine import TOGETHER
 
     lengths, work = {}, 0.0

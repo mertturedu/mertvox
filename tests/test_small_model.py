@@ -121,6 +121,31 @@ class SmallModelTest(unittest.TestCase):
         self.assertFalse(np.array_equal(clean, raw))
 
 
+    def test_a_voice_with_its_own_weights(self):
+        """varen has a file of its own: it is used for Turkish with varen only, and the other voices stay as they were."""
+        with mock.patch.dict(os.environ, self.settings), contextlib.redirect_stderr(io.StringIO()):
+            for original in (False, True):
+                reader = engine.MertVox("tr", original=original)
+                before = reader.say(TEXT, "savrin")
+                varen = reader.say(TEXT, "varen")
+                self.assertEqual(reader.files, ["mertvox-turkish.safetensors", "mertvox-varen.safetensors"])
+                self.assertTrue(np.array_equal(varen, engine.MertVox("tr", original=original, voice="varen").say(TEXT, "varen")))
+                self.assertTrue(np.array_equal(before, reader.say(TEXT, "savrin")))
+                self.assertEqual(reader.files, ["mertvox-turkish.safetensors"])
+        self.assertEqual(engine.adapters("en", None, "varen"), ["mertvox-turkish.safetensors"])
+        self.assertEqual(engine.adapters("tr", "my.safetensors", "varen"), ["mertvox-turkish.safetensors", "my.safetensors"])
+
+    def test_a_missing_voice_file_is_no_reason_to_stop(self):
+        """Somebody who downloaded the model before version 0.9.0 and has no connection now."""
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder, contextlib.redirect_stderr(io.StringIO()) as shown:
+            make(folder)
+            (Path(folder) / "mertvox-varen.safetensors").unlink()
+            with mock.patch.dict(os.environ, {**self.settings, "MERTVOX_MODEL": folder}):
+                reader = engine.MertVox("tr", voice="varen")
+                self.assertGreater(len(reader.say(TEXT, "varen")), 4800)
+        self.assertEqual(shown.getvalue().count("run: mertvox setup"), 1)
+
+
 class DoctorTest(unittest.TestCase):
     def report(self, check):
         return {name: (state, text, fix) for state, name, text, fix in check()}

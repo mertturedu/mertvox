@@ -22,6 +22,15 @@ What we learned while tuning MertVox for Turkish, December 2026 and January 2027
 | Make many takes and choose. | The same settings give a great take and a robotic one. |
 | 30 % of the Turkish adapter. | At 100 % the female voice turned male in our test. |
 
+## Learning from conversations (version 0.9.0)
+
+About 7 hours of a podcast (three people), 3 hours of recorded conversations (15 men) and half an hour of the old reading voice; LoRA of rank 32 on all layers, learning rate 1e-4, 16 clips per step.
+
+- **Train the layers that draw the sound too.** Earlier runs trained only the large language model and changed almost nothing (0.2-0.3 %). With all layers it fell by about 1 % at most.
+- **Stop early.** After 89 steps one word was wrong in 32 readings. After 267 steps the readings became too fast (6.1-6.4 syllables per second).
+- **Always give a reference of the same person, and keep the share of each speaker small.** In the first run the engine listened less and less to its reference voice and had to stop at step 178. With both changes it lasted until step 283. `savrin` still moved away from its reference (similarity 0.85 to 0.80 at step 89); `varen` did not (0.89 to 0.88).
+- **The result is small.** Blind, one listener, two pairs per voice (one from each run, both after 89 steps): the trained weights were chosen in 2 of 2 for `varen` and 1 of 2 for `savrin`, and the listener called the clips almost the same. Our software score saw no clear difference (varen 17 to 18, savrin 32 to 36 of 100, 16 readings each). So only `varen` uses them.
+
 ## What did not work
 
 | Idea | Result |

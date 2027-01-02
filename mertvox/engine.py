@@ -2,6 +2,7 @@
 
 Turkish weights = VoxCPM2 + 0.3 * adapter, one 145 MB file. English, Portuguese, French and Italian use the
 same adapter with their own voices (those readings were rated good with it); the other languages use plain VoxCPM2.
+A voice can have a small file of its own on top (`"adapter"` in voices.json): varen learned from recorded conversations.
 The defaults below were chosen by blind listening. Change one thing at a time and compare by ear (see LESSONS.md).
 """
 import os
@@ -16,8 +17,9 @@ from .clean import clean, quiet_pauses, shorten_pauses
 
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")  # Windows: the download works without symbolic links too
 
-MODEL_REPO = "mertturedu/mertvox"  # one download: base/ (VoxCPM2, unchanged) + the Turkish adapter
+MODEL_REPO = "mertturedu/mertvox"  # one download: base/ (VoxCPM2, unchanged) + the Turkish adapter + the files of single voices
 TURKISH_FILE = "mertvox-turkish.safetensors"
+VOICE_FILES = sorted({voice["adapter"] for voice in voices().values() if "adapter" in voice})  # small, for Turkish only
 TURKISH_SHARE = 0.3  # 1.0 turned the female voice male in our tests
 WITH_ADAPTER = {"tr", "en", "pt", "fr", "it"}
 CACHE = 1024  # tokens; also part of the tuned recipe (another size gives other takes)
@@ -71,8 +73,8 @@ def _reporter(progress):
     return Bytes
 
 
-def _download(repo, env, files=None, progress=None):
-    """Local folder from the environment variable `env`, else the Hugging Face cache (downloads once, resumes)."""
+def _download(repo, env, files=None, progress=None, extra=()):
+    """Local folder from the environment variable `env`, else the Hugging Face cache (downloads once, resumes). extra: files it can do without."""
     if os.environ.get(env):
         folder = Path(os.environ[env])
         missing = [name for name in files or [] if not list(folder.glob(name))]
@@ -83,7 +85,7 @@ def _download(repo, env, files=None, progress=None):
     from huggingface_hub.errors import GatedRepoError, LocalEntryNotFoundError
 
     try:
-        return Path(snapshot_download(repo, allow_patterns=files, **({"tqdm_class": _reporter(progress)} if progress else {})))
+        return Path(snapshot_download(repo, allow_patterns=files and [*files, *extra], **({"tqdm_class": _reporter(progress)} if progress else {})))
     except (GatedRepoError, LocalEntryNotFoundError) as error:
         if isinstance(error, LocalEntryNotFoundError) and not isinstance(error.__cause__, GatedRepoError):
             raise SystemExit("NO CONNECTION to huggingface.co and the model is not on this computer yet. Check the internet "
@@ -93,8 +95,8 @@ def _download(repo, env, files=None, progress=None):
 
 
 def model_folder(progress=None):
-    """Folder with the model files; downloads them the first time (5.1 GB). progress: a function (bytes so far, bytes in total)."""
-    return _download(MODEL_REPO, "MERTVOX_MODEL", ["base/*", TURKISH_FILE], progress)
+    """Folder with the model files; downloads them the first time (5.2 GB). progress: a function (bytes so far, bytes in total)."""
+    return _download(MODEL_REPO, "MERTVOX_MODEL", ["base/*", TURKISH_FILE], progress, VOICE_FILES)
 
 
 def local_model():
@@ -110,15 +112,16 @@ def local_model():
     return folder, [name for name in files if not list(folder.glob(name))]
 
 
-def adapters(lang, adapter=None):
-    """LoRA files on top of VoxCPM2 for a language. Languages with the same answer can share one loaded engine."""
+def adapters(lang, adapter=None, voice=None):
+    """LoRA files on top of VoxCPM2 for a language and a voice. Readings with the same answer can share one loaded engine."""
     language = base_language(lang)
     built_in = language == "tr" or (language in WITH_ADAPTER and not adapter)
-    return [TURKISH_FILE] * built_in + [str(adapter)] * bool(adapter)
+    own = voices().get(voice or "", {}).get("adapter") if language == "tr" and not adapter else None
+    return [TURKISH_FILE] * built_in + [str(file) for file in (own, adapter) if file]
 
 
 class MertVox:
-    def __init__(self, lang="en", device=None, exact=False, adapter=None, original=False, dtype=None, compile=False, progress=None):
+    def __init__(self, lang="en", device=None, exact=False, adapter=None, original=False, dtype=None, compile=False, progress=None, voice=None):
         """device: "cuda", "mps" or "cpu"; default: the environment variable MERTVOX_DEVICE, else the best one of this computer.
         original=True runs the voxcpm package itself: slower, about twice the memory, and the readings of version 0.6.0
         for the same seed. Without it fast.py does the same calculations; rounding differs, so a seed gives another take.
@@ -126,12 +129,24 @@ class MertVox:
         dtype: float16 on graphics cards if not given (bfloat16 rounds more, see LESSONS.md); the processor always uses float32. compile=True: torch.compile, for NVIDIA GPUs, not tested yet.
         adapter: your own LoRA file from training/train_mac.py. For Turkish it is added on top of the built-in adapter, for
         other languages it replaces it (the training tool starts from plain VoxCPM2).
-        progress: a function (bytes so far, bytes in total) that is called while the model is loaded."""
-        self.lang = lang = lang.lower().replace("_", "-")
+        progress: a function (bytes so far, bytes in total) that is called while the model is loaded.
+        voice: the voice you will use first. Only needed to save time: a voice with its own weights (varen) makes takes() load the model again."""
+        self.lang = lang.lower().replace("_", "-")
+        self.adapter, self.warning = adapter, ""
+        self.options = device or os.environ.get("MERTVOX_DEVICE") or None, exact, original, dtype, compile
+        self._load(voice, progress)
+
+    def _load(self, voice, progress=None):
+        """Load the weights for the language and the voice."""
+        device, exact, original, dtype, compile = self.options
         folder = model_folder()
         base = folder / "base"
-        device = device or os.environ.get("MERTVOX_DEVICE") or None
-        self.fast, self.warning = None, ""
+        self.fast = self.model = None
+        self.files = adapters(self.lang, self.adapter, voice)
+        files = [folder / file if file in (TURKISH_FILE, *VOICE_FILES) else Path(file) for file in self.files]
+        for file in [file for file in files if file.name in VOICE_FILES and not file.is_file()]:
+            files.remove(file)
+            print(f"{file.name} is not on this computer yet, so '{voice}' reads with the general weights. With an internet connection, run: mertvox setup", file=sys.stderr)
         if not (original or exact):
             from voxcpm.model.utils import resolve_runtime_device
 
@@ -145,7 +160,6 @@ class MertVox:
                 print(self.warning, file=sys.stderr)
             if plan.device == "cpu":  # never 16 bits: most processors are many times slower with them
                 dtype = torch.float32
-            files = [folder / TURKISH_FILE if file == TURKISH_FILE else file for file in adapters(lang, adapter)]
             self.fast = FastVoxCPM2(base, files, plan.device, dtype, CACHE, math=ProcessorMath() if plan.device == "cpu" else None,
                                     away=ProcessorMath() if plan.split else None, compile=compile, progress=progress)
             self.sample_rate = self.fast.sample_rate
@@ -165,13 +179,13 @@ class MertVox:
             voxcpm2.pick_runtime_dtype = choose
         self.model = VoxCPM.from_pretrained(str(base), load_denoiser=False, optimize=False, device=device)
         self.sample_rate = self.model.tts_model.sample_rate
-        for file in adapters(lang, adapter):
-            if file == TURKISH_FILE and exact and base_language(lang) == "tr":
+        for file in files:
+            if file.name == TURKISH_FILE and exact and base_language(self.lang) == "tr":
                 if not os.environ.get("MERTVOX_FULL"):
                     raise SystemExit("--exact needs the full Turkish model: put its files in a folder and set MERTVOX_FULL=/that/folder (source: NOTICE)")
                 self._blend(base, _download(None, "MERTVOX_FULL", ["model.safetensors"]), TURKISH_SHARE)
             else:
-                self._add(folder / TURKISH_FILE if file == TURKISH_FILE else file)
+                self._add(file)
         self._tune(TEMPERATURE)
 
     @torch.no_grad()
@@ -248,6 +262,8 @@ class MertVox:
         A reading that did not fit into the cache is None; if none of them fits there is a ValueError.
         progress: a function (seed, seconds of speech so far, state), called all the time; state is "speaking", "ended" or "done"."""
         path = check_input(text, self.lang, voice)
+        if adapters(self.lang, self.adapter, voice) != self.files:
+            self._load(voice)
         own = voices().get(voice or "", {})
         guidance = own.get("guidance", GUIDANCE)
         if self.fast:

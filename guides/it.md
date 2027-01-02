@@ -9,7 +9,7 @@ MertVox legge ad alta voce brevi storie come le racconterebbe una persona, in 12
 |  |  |
 |---|---|
 | Computer | Un Mac con chip Apple (provato, 24 GB di memoria) o un PC con Windows o Linux, meglio con una scheda NVIDIA (dovrebbe funzionare, non ancora provato con la voce vera) |
-| Spazio | Circa 10 GB sul disco. Il modello vocale (5,1 GB) si scarica una volta sola |
+| Spazio | Circa 10 GB sul disco. Il modello vocale (5,2 GB) si scarica una volta sola |
 | Account | Un account Hugging Face gratuito |
 
 ## Installazione

@@ -56,7 +56,7 @@ class StudioTest(unittest.TestCase):
         self.studio = self.new()
 
     def new(self):
-        def build(lang, adapter):
+        def build(lang, adapter, voice):
             self.built.append((lang, adapter))
             return SmallEngine(lang, adapter)
 
@@ -89,6 +89,14 @@ class StudioTest(unittest.TestCase):
         self.do("/takes 1", "Hello.", "/lang tr", "Merhaba.", "/lang Deutsch", "Hallo.")
         self.assertEqual(self.built, [("en", None), ("de", None)])  # English and Turkish share their weights
         self.assertEqual(self.studio.engine.calls, [("Hallo.", "de", 1, None, "de")])
+
+    def test_a_voice_with_its_own_weights_gets_a_new_engine(self):
+        self.do("/takes 1", "/lang tr", "Merhaba.", "/voice savrin", "Selam.")
+        self.assertEqual(len(self.built), 1)
+        self.do("/voice varen", "Merhaba.", "/again")
+        self.assertEqual(len(self.built), 2)
+        self.do("/voice chat", "Merhaba.")
+        self.assertEqual(len(self.built), 3)
 
     def test_voice_by_number_name_and_file(self):
         self.do("/lang tr", "/voice 1")
