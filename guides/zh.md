@@ -89,6 +89,11 @@ MertVox 会带你完成三个步骤，只需做一次：
 | `varen` | 土耳其语，低沉清晰的男声 |
 | `orvan` | 土耳其语，干净平稳的男声 |
 | `savrin` | 土耳其语，温暖生动的男声 |
+| `zelya` | 英语，年轻明亮、语速较快的女声 |
+| `nerisa` | 英语，平静清晰的女声 |
+| `velmira` | 英语，平稳的英式口音女声 |
+| `corvan` | 英语，低沉坚定的男声 |
+| `kaelor` | 英语，柔和温暖的男声 |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | 母语朗读者的说话方式；会根据语言自动选择 |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | 悲伤，适合安静的故事；新加入，听起来还有些沉闷 |
 | `donor` | 普通的英语录音，用于其他所有语言 |

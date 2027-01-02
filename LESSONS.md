@@ -31,6 +31,16 @@ About 7 hours of a podcast (three people), 3 hours of recorded conversations (15
 - **Always give a reference of the same person, and keep the share of each speaker small.** In the first run the engine listened less and less to its reference voice and had to stop at step 178. With both changes it lasted until step 283. `savrin` still moved away from its reference (similarity 0.85 to 0.80 at step 89); `varen` did not (0.89 to 0.88).
 - **The result is small.** Blind, one listener, two pairs per voice (one from each run, both after 89 steps): the trained weights were chosen in 2 of 2 for `varen` and 1 of 2 for `savrin`, and the listener called the clips almost the same. Our software score saw no clear difference (varen 17 to 18, savrin 32 to 36 of 100, 16 readings each). So only `varen` uses them.
 
+## Choosing five English voices (version 0.10.0)
+
+Measured by software only; nobody has listened yet. 41 recordings (Kyutai donations, VCTK) read two texts, the best went on to seven more: 40 readings for each of the five voices.
+
+- **Guidance 2.0 instead of 1.5 matters most for a plain recording.** 8 voices, 2 texts, 3 seeds, the same 48 readings each time, wrong words: 58 at 1.5 and 1 at 2.0. The voice also stayed closer to its recording (similarity 0.75 and 0.83).
+- **The Turkish adapter steadies English too.** Without it there were 84 (1.5) and 51 (2.0) wrong words, mostly from readings that broke or jumped in pitch.
+- **Count the broken readings, not only the average.** Several studio recordings had the best average score but broke in 10 to 20 % of the readings. The chosen five: 198 of 200 without lost words, jumps in pitch or pauses over 2.2 seconds.
+- **A recording without pauses gives readings without pauses.** One long sentence, read without a break, made the engine rush on between sentences.
+- The old voice `en` passed the same check in 6 of 12 readings at guidance 1.5 and in 9 of 12 at 2.0. It was chosen by ear, so it did not change.
+
 ## What did not work
 
 | Idea | Result |

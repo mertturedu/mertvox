@@ -5,117 +5,268 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MertVox: a storytelling voice in 12 languages</title>
 <meta name="description" content="Listen to MertVox, a storytelling voice in 12 languages by Mert Türedü, and try it with your own text.">
+<meta name="theme-color" content="#3a1d9e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233a1d9e'/%3E%3Cpath d='M5 16q3-9 6 0t5 0 5 0 6 0q-3 9-6 0t-5 0-5 0-6 0' fill='%23ffcb3d'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/geologica-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--paper:#f3f0e8;--ink:#1d2b2a;--soft:#53625f;--line:#cfd0c4;--mark:#b4432a;--card:#fbfaf5}
-@media (prefers-color-scheme:dark){:root{--paper:#162120;--ink:#eceadf;--soft:#a5b1ac;--line:#33423f;--mark:#ef8465;--card:#1d2b29}}
+@font-face{font-family:Geologica;src:url(fonts/geologica-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Geologica;src:url(fonts/geologica-latin-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113}
+@font-face{font-family:Geologica;src:url(fonts/geologica-cyrillic.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+/* Every voice owns a pair of colours: ground and light. The lower half of the page is the same pair, turned around. */
+:root{--ground:#3a1d9e;--light:#f2edff;--spark:#ffcb3d;--edge:clamp(20px,5vw,72px)}
+[data-tone="1"]{--ground:#ab1159;--light:#ffeff5;--spark:#ffe04a}
+[data-tone="2"]{--ground:#00565e;--light:#e3f9f6;--spark:#ffa8cd}
+[data-tone="3"]{--ground:#0b3dbd;--light:#ecf1ff;--spark:#7ff0c3}
+[data-tone="4"]{--ground:#0c5a37;--light:#e8f9ee;--spark:#ffc49f}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 Charter,Georgia,serif}
-main{max-width:720px;margin:0 auto;padding:56px 20px 72px}
-h1{font-size:clamp(44px,11vw,76px);line-height:1;margin:0 0 18px;letter-spacing:-.02em}
-h2{font-size:26px;margin:56px 0 14px}
-p{margin:0 0 14px}
-.lead{font-size:21px;max-width:34em}
-.soft{color:var(--soft);font-size:16px}
-figure{margin:0 0 20px;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:6px}
-blockquote{margin:0 0 16px;font-size:20px}
-figcaption{color:var(--soft);font-size:16px;margin-bottom:10px}
-audio{width:100%;display:block}
-a{color:var(--mark);text-underline-offset:3px}
-a:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
-.go{display:inline-block;padding:13px 22px;background:var(--ink);color:var(--paper);text-decoration:none;border-radius:6px;margin:6px 0 14px}
-pre{overflow-x:auto;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:6px;font:15px/1.6 ui-monospace,Menlo,monospace}
-footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line)}
-[dir=rtl] pre,[dir=rtl] .cmd{direction:ltr;text-align:left}
-.langs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 0;padding:0;border:0}
-.langs label{cursor:pointer}
-.langs input{position:absolute;opacity:0}
-.langs span{display:block;padding:7px 14px;border:1px solid var(--line);border-radius:99px;font-size:16px;background:var(--card)}
-.langs input:checked+span{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.langs input:focus-visible+span{outline:3px solid var(--mark);outline-offset:3px}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-form{display:grid;gap:16px}
-form label{display:grid;gap:6px;font-size:16px;color:var(--soft);min-width:0}
-textarea,select,button{font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:11px 13px;width:100%}
-textarea{min-height:110px;resize:vertical}
-.two{display:grid;grid-template-columns:2fr 1fr;gap:16px}
-textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
-.cmd{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0 12px}
-button{width:auto;cursor:pointer}
-.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
-.acts .go{margin:0}
+html{color-scheme:light;background:var(--ground)}
+body{margin:0;background:var(--light);color:var(--ground);font:400 18px/1.55 Geologica,system-ui,sans-serif;transition:background-color .5s,color .5s}
+p{margin:0}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:.08em}
+a:hover{text-decoration-thickness:.16em}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:4px}
+.hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.stage{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;background:var(--ground);color:var(--light);transition:background-color .5s;overflow:hidden}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 28px;padding:24px var(--edge) 0}
+h1{margin:0;font-weight:800;font-size:26px;letter-spacing:-.03em}
+.lead{flex:1 1 20em;max-width:44em}
+.links{display:flex;gap:22px;margin-inline-start:auto}
+.langs{display:flex;flex-wrap:wrap;gap:2px 20px;margin:18px 0 0;padding:0 var(--edge);border:0;min-width:0}
+.langs label{position:relative;cursor:pointer}
+.langs span{display:block;padding:6px 0;border-bottom:4px solid transparent;transition:border-color .2s}
+.langs label:hover span{border-color:color-mix(in srgb,var(--light) 45%,transparent)}
+.langs input:checked+span{border-color:var(--spark);font-weight:600}
+.langs input:focus-visible+span{outline:3px solid var(--spark);outline-offset:2px}
+
+.story{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,3.6vh,38px);padding:clamp(24px,5vh,56px) var(--edge) 18px}
+.voices{display:flex;flex-wrap:wrap;gap:10px}
+.voices button{padding:9px 18px;border:2px solid color-mix(in srgb,var(--light) 40%,transparent);border-radius:99px;background:none;line-height:1.3;transition:background-color .2s,color .2s,border-color .2s}
+.voices button:hover{border-color:var(--light)}
+.voices [aria-pressed=true]{background:var(--light);border-color:var(--light);color:var(--ground);font-weight:600}
+#text{margin:0;max-width:27em;font-size:clamp(25px,3.35vw,50px);font-weight:600;line-height:1.28;letter-spacing:-.018em;text-wrap:pretty}
+:lang(ar) #text,:lang(ja) #text,:lang(zh) #text{letter-spacing:0;line-height:1.55}
+#text i{font-style:normal;cursor:pointer;transition:opacity .25s,color .12s}
+#text.heard i{opacity:.5}
+#text.heard i.said{opacity:1}
+#text.heard i.now{opacity:1;color:var(--spark)}
+.play{display:flex;align-items:center;gap:20px;padding:0 var(--edge)}
+#play{flex:none;display:grid;place-items:center;width:88px;height:88px;border:0;border-radius:50%;background:var(--spark);color:var(--ground);transition:transform .18s}
+#play:hover{transform:scale(1.06)}
+#play:active{transform:scale(.96)}
+#play:focus-visible{outline-color:var(--light);border-radius:50%}
+#play svg{width:36px;height:36px;fill:currentColor}
+.time{font-variant-numeric:tabular-nums}
+.play .ai{max-width:32em}
+
+/* The outline of the voice itself: how loud the reading is at every moment. */
+.shape{position:relative;height:clamp(120px,24vh,230px);margin-top:10px}
+.shape svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shape .rest{fill:color-mix(in srgb,var(--light) 26%,transparent)}
+.shape .done{fill:var(--spark)}
+[dir=rtl] .shape svg{transform:scaleX(-1)}
+.shape input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.shape:focus-within:has(:focus-visible){outline:3px solid var(--light);outline-offset:-3px}
+.grow{transform-origin:center;transform-box:view-box;animation:grow .8s cubic-bezier(.2,.9,.25,1) both}
+@keyframes grow{from{transform:scaleY(.02)}}
+
+main{display:grid;gap:clamp(64px,10vw,120px);padding:clamp(56px,8vw,110px) var(--edge)}
+h2{margin:0 0 26px;font-size:clamp(32px,5vw,62px);font-weight:800;line-height:1.05;letter-spacing:-.035em;text-wrap:balance}
+:lang(ar) h2,:lang(ja) h2,:lang(zh) h2{letter-spacing:0;line-height:1.3}
+.try{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 clamp(28px,5vw,80px)}
+.try h2{grid-column:1/-1}
+label.field{display:grid;gap:8px;align-content:start;font-weight:600;min-width:0}
+textarea,select{width:100%;padding:14px 16px;border:2px solid var(--ground);border-radius:14px;background:#fff;font-weight:400;font-size:18px}
+textarea{min-height:230px;resize:vertical;line-height:1.5}
+select{appearance:none;padding-inline-end:44px;background:linear-gradient(45deg,transparent 50%,var(--ground) 50%) no-repeat right 25px center/7px 7px,linear-gradient(-45deg,transparent 50%,var(--ground) 50%) no-repeat right 18px center/7px 7px;background-color:#fff}
+[dir=rtl] select{background-position:left 18px center,left 25px center}
+.side{display:grid;gap:20px;align-content:start}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:end}
+pre{margin:0;padding:18px 20px;border-radius:14px;background:var(--ground);color:var(--light);font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;transition:background-color .5s}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.solid,.ring{display:inline-block;padding:12px 22px;border-radius:99px;border:2px solid var(--ground);text-decoration:none;font-weight:600;line-height:1.35;background:none}
+.solid{background:var(--ground);color:var(--light)}
+.solid:hover{background:color-mix(in srgb,var(--ground) 86%,#000)}
+.ring:hover{background:#fff}
+.get{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(28px,5vw,80px);align-items:start}
+.get h2{grid-column:1/-1}
+.lines{display:grid;gap:22px}
+.line{display:grid;gap:8px}
+.line div{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.line .ring{flex:none;padding:5px 15px;font-size:16px}
+.get img{display:block;width:100%;height:auto;border-radius:14px}
+footer{display:grid;gap:10px;padding:0 var(--edge) 56px;max-width:80em;font-size:16px}
+@media (max-width:820px){
+ .try,.get{grid-template-columns:minmax(0,1fr)}
+ .side,.get img{margin-top:24px}
+ .langs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ .langs label{flex:none}
+ .links{margin:0}
+ #play{width:72px;height:72px}
+ textarea{min-height:170px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
+<div class="stage">
+<header class="top">
 <h1>MertVox</h1>
 <p class="lead" data-t="lead"></p>
-<p class="soft"><span>Mert Türedü.</span> <span data-t="ai"></span></p>
-<fieldset class="langs"><legend class="vh">Language</legend></fieldset>
-<h2 data-t="listen"></h2>
-<div id="samples"></div>
-<p class="soft" data-t="warn"></p>
+<nav class="links"><a href="https://github.com/mertturedu/mertvox">GitHub</a><a href="https://huggingface.co/mertturedu/mertvox">Hugging Face</a></nav>
+</header>
+<fieldset class="langs"><legend class="hide">Language</legend></fieldset>
+<section class="story">
+<h2 class="hide" data-t="listen"></h2>
+<div class="voices" id="voices" role="group"></div>
+<p id="text"></p>
+</section>
+<div class="play">
+<button id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="icon"/></svg></button>
+<p><span class="time" id="time" dir="ltr"></span><br><span class="ai" data-t="ai"></span></p>
+</div>
+<div class="shape">
+<svg viewBox="0 0 1600 200" preserveAspectRatio="none" aria-hidden="true"><clipPath id="cut"><rect id="part" height="200" width="0"/></clipPath><g id="outline"><path class="rest" id="rest"/><path class="done" id="done" clip-path="url(#cut)"/></g></svg>
+<input type="range" id="seek" min="0" max="1000" value="0">
+</div>
+</div>
+<main>
+<form class="try" onsubmit="return false">
 <h2 data-t="own"></h2>
-<form onsubmit="return false">
-<label><span data-t="text"></span><textarea id="text" maxlength="600" dir="auto"></textarea></label>
+<label class="field"><span data-t="text"></span><textarea id="own" maxlength="600" dir="auto"></textarea></label>
+<div class="side">
 <div class="two">
-<label><span data-t="voice"></span><select id="voice"></select></label>
-<label><span data-t="takes"></span><select id="takes"><option>1</option><option selected>3</option><option>6</option></select></label>
+<label class="field"><span data-t="voice"></span><select id="voice"></select></label>
+<label class="field"><span data-t="takes"></span><select id="takes"><option>1</option><option selected>3</option><option>6</option></select></label>
+</div>
+<pre id="cmd"></pre>
+<div class="acts"><button type="button" class="solid" data-copy="cmd" data-t="copy"></button><a class="ring" data-t="colab" href="https://colab.research.google.com/github/mertturedu/mertvox/blob/main/demo.ipynb"></a></div>
 </div>
 </form>
-<pre class="cmd" id="cmd"></pre>
-<div class="acts"><button type="button" id="copy" data-t="copy"></button>
-<a class="go" data-t="colab" href="https://colab.research.google.com/github/mertturedu/mertvox/blob/main/demo.ipynb"></a></div>
-<p><span data-t="access"></span> <a href="https://huggingface.co/mertturedu/mertvox">huggingface.co/mertturedu/mertvox</a></p>
+<section class="get">
 <h2 data-t="install"></h2>
-<p><b>macOS, Linux</b></p>
-<pre>curl -fsSL https://raw.githubusercontent.com/mertturedu/mertvox/main/install.sh | sh</pre>
-<p><b>Windows</b> (PowerShell)</p>
-<pre>irm https://raw.githubusercontent.com/mertturedu/mertvox/main/install.ps1 | iex</pre>
+<div class="lines">
+<div class="line"><div><b>macOS, Linux</b><button type="button" class="ring" data-copy="unix" data-t="copy"></button></div><pre id="unix">curl -fsSL https://raw.githubusercontent.com/mertturedu/mertvox/<wbr>main/<wbr>install.sh | sh</pre></div>
+<div class="line"><div><b>Windows PowerShell</b><button type="button" class="ring" data-copy="win" data-t="copy"></button></div><pre id="win">irm https://raw.githubusercontent.com/mertturedu/mertvox/<wbr>main/<wbr>install.ps1 | iex</pre></div>
 <pre>mertvox</pre>
-<p><a data-t="guide" id="guide" href="https://github.com/mertturedu/mertvox/blob/main/guides/en.md"></a> · <bdi>5.7 GB · Mac · Linux · Windows</bdi></p>
-<footer class="soft" lang="en" dir="ltr">
+<p><span data-t="access"></span> <a href="https://huggingface.co/mertturedu/mertvox">Hugging Face</a> <bdi>(5.2 GB)</bdi></p>
+<p><a class="solid" data-t="guide" id="guide" href="https://github.com/mertturedu/mertvox/blob/main/guides/en.md"></a></p>
+</div>
+<img src="studio-reading.png" alt="The MertVox studio in a terminal window, reading a text in three takes" loading="lazy">
+</section>
+</main>
+<footer>
+<p data-t="warn"></p>
+<div lang="en" dir="ltr">
 <p>Built on <a href="https://huggingface.co/openbmb/VoxCPM2">VoxCPM2</a> by OpenBMB (Apache-2.0). All sources, of the models and the voices, are in <a href="https://github.com/mertturedu/mertvox/blob/main/NOTICE">NOTICE</a>. The samples were chosen from several takes; the first two Turkish ones use the full weights of the Turkish adapter.</p>
 <p>Apache-2.0, copyright 2026 Mert Türedü.</p>
+</div>
 </footer>
-</main>
+<script src="data.js"></script>
 <script>
-const DATA = {"en": {"name": "English", "lead": "A voice that reads short stories the way a person tells them. In 12 languages.", "ai": "Every voice on this page is made by AI.", "listen": "Listen", "own": "Try your own text", "text": "Your text", "voice": "Voice", "auto": "Voice of this language", "takes": "Number of takes", "copy": "Copy command", "copied": "Copied", "colab": "Open in Google Colab", "access": "The model is free, but you must log in to Hugging Face and accept the access conditions once.", "install": "Install", "guide": "Full guide on GitHub", "warn": "Turkish was rated by a listener. The words in the other languages were checked by software, but no native speaker has rated them yet.", "samples": [{"t": "I still have the tape. Your grandpa's laughing at something, way off camera, and then it just cuts out. I never found out what was so funny.", "f": "en-1.mp3"}, {"t": "The dog still waits by the door every evening at six. That was when my father used to come home. Last night I sat down on the floor beside him. We waited together. Nobody came.", "f": "en-2.mp3"}]}, "tr": {"name": "Türkçe", "lead": "Kısa hikâyeleri bir insan anlatıyormuş gibi okuyan ses. 12 dilde.", "ai": "Bu sayfadaki bütün sesler yapay zekâyla üretildi.", "listen": "Dinle", "own": "Kendi metnini dene", "text": "Metnin", "voice": "Ses", "auto": "Bu dilin sesi", "takes": "Okuma sayısı", "copy": "Komutu kopyala", "copied": "Kopyalandı", "colab": "Google Colab'da aç", "access": "Model ücretsiz, ama bir kez Hugging Face'e girip erişim koşullarını kabul etmen gerekir.", "install": "Kurulum", "guide": "Ayrıntılı kılavuz GitHub'da", "warn": "Türkçeyi bir dinleyici puanladı. Öteki dillerde sözleri yazılım denetledi, ama anadili olan biri henüz puanlamadı.", "samples": [{"t": "Babaannemin telefon numarasını hâlâ saklıyorum. Bir anlamı olmadığı için aramıyorum. Geçen gün elim yanlışlıkla değdi ve telefon bir kez çaldı. Hemen kapattım, ardından kapattığıma pişman oldum.", "f": "narrator.mp3"}, {"t": "Babaannemin numarası hâlâ duruyor bende. Aramıyorum tabii, arasam ne olacak. Geçen gün yanlışlıkla elim değdi, bir kere çaldı. Hemen kapattım. Sonra niye kapattım ki dedim, biraz daha çalsaydı.", "f": "chat.mp3"}, {"t": "Babam her pazar erkenden kalkar, çayı koyar, radyoyu açardı. Ben de o sese uyanırdım, sonra yorganın altında biraz daha yatardım. Şimdi o radyo bende duruyor. Geçen sabah açtım, aynı cızırtı, aynı kanal. Bir an mutfaktan bana seslenecek sandım.", "f": "varen.mp3"}, {"t": "Dün akşam markete giderken eski mahalleden geçtim. Bizim top oynadığımız arsaya kocaman bir bina dikmişler, tanıyamadım! Köşedeki bakkal hâlâ duruyor ama. İçeri girdim, beni görür görmez adımı söyledi. Yirmi yıl olmuş, inanabiliyor musun?", "f": "orvan.mp3"}, {"t": "Dün akşam markete giderken eski mahalleden geçtim. Bizim top oynadığımız arsaya kocaman bir bina dikmişler, tanıyamadım! Köşedeki bakkal hâlâ duruyor ama. İçeri girdim, beni görür görmez adımı söyledi. Yirmi yıl olmuş, inanabiliyor musun?", "f": "savrin.mp3"}]}, "es": {"name": "Español", "lead": "Una voz que lee historias cortas como las cuenta una persona. En 12 idiomas.", "ai": "Todas las voces de esta página están hechas con IA.", "listen": "Escuchar", "own": "Prueba tu propio texto", "text": "Tu texto", "voice": "Voz", "auto": "Voz de este idioma", "takes": "Número de versiones", "copy": "Copiar comando", "copied": "Copiado", "colab": "Abrir en Google Colab", "access": "El modelo es gratis, pero debes entrar en Hugging Face y aceptar las condiciones de acceso una vez.", "install": "Instalar", "guide": "Guía completa en GitHub", "warn": "Un oyente evaluó el turco. En los demás idiomas un programa revisó las palabras, pero ningún hablante nativo los ha evaluado todavía.", "samples": [{"t": "Todavía guardo el casete. Se oye a mi abuelo riéndose en el patio, y de repente se corta. Nunca supe de qué se reía.", "f": "es-1.mp3"}, {"t": "El perro todavía espera junto a la puerta todas las tardes, a las seis. A esa hora llegaba mi papá a casa. Anoche me senté en el piso, a su lado. Esperamos juntos. No llegó nadie.", "f": "es-2.mp3"}]}, "pt": {"name": "Português", "lead": "Uma voz que lê histórias curtas como se alguém estivesse contando. Em 12 idiomas.", "ai": "Todas as vozes desta página são feitas por IA.", "listen": "Ouvir", "own": "Teste o seu texto", "text": "Seu texto", "voice": "Voz", "auto": "Voz deste idioma", "takes": "Número de versões", "copy": "Copiar comando", "copied": "Copiado", "colab": "Abrir no Google Colab", "access": "O modelo é gratuito, mas você precisa entrar no Hugging Face e aceitar as condições de acesso uma vez.", "install": "Instalar", "guide": "Guia completo no GitHub", "warn": "Um ouvinte avaliou o turco. Nos outros idiomas um programa conferiu as palavras, mas nenhum falante nativo os avaliou ainda.", "samples": [{"t": "Eu ainda tenho a fita. Dá pra ouvir o meu avô rindo lá no quintal e, de repente, corta. Eu nunca soube do que ele estava rindo.", "f": "pt-1.mp3"}, {"t": "O cachorro ainda espera na porta todo dia, às seis da tarde. Era a hora em que meu pai chegava em casa. Ontem à noite, eu me sentei no chão, do lado dele. Esperamos juntos. Ninguém chegou.", "f": "pt-2.mp3"}]}, "de": {"name": "Deutsch", "lead": "Eine Stimme, die kurze Geschichten so liest, wie ein Mensch sie erzählt. In 12 Sprachen.", "ai": "Alle Stimmen auf dieser Seite sind mit KI erzeugt.", "listen": "Anhören", "own": "Eigenen Text testen", "text": "Dein Text", "voice": "Stimme", "auto": "Stimme dieser Sprache", "takes": "Anzahl der Versionen", "copy": "Befehl kopieren", "copied": "Kopiert", "colab": "In Google Colab öffnen", "access": "Das Modell ist kostenlos. Du musst dich aber einmal bei Hugging Face anmelden und den Zugriffsbedingungen zustimmen.", "install": "Installieren", "guide": "Ganze Anleitung auf GitHub", "warn": "Türkisch wurde von einem Hörer bewertet. In den anderen Sprachen hat ein Programm die Wörter geprüft, aber noch kein Muttersprachler hat sie bewertet.", "samples": [{"t": "Die Kassette habe ich immer noch. Man hört Opa im Garten lachen, und dann bricht es einfach ab. Ich habe nie erfahren, worüber er gelacht hat.", "f": "de-1.mp3"}, {"t": "Der Hund wartet immer noch jeden Abend um sechs an der Tür. Um diese Zeit kam mein Vater früher nach Hause. Gestern Abend habe ich mich neben ihn auf den Boden gesetzt. Wir haben zusammen gewartet. Es kam niemand.", "f": "de-2.mp3"}]}, "fr": {"name": "Français", "lead": "Une voix qui lit de courtes histoires comme une personne les raconte. En 12 langues.", "ai": "Toutes les voix de cette page sont créées par IA.", "listen": "Écouter", "own": "Essayez votre texte", "text": "Votre texte", "voice": "Voix", "auto": "Voix de cette langue", "takes": "Nombre de versions", "copy": "Copier la commande", "copied": "Copié", "colab": "Ouvrir dans Google Colab", "access": "Le modèle est gratuit, mais vous devez vous connecter à Hugging Face et accepter les conditions d'accès une fois.", "install": "Installer", "guide": "Guide complet sur GitHub", "warn": "Un auditeur a évalué le turc. Pour les autres langues, un logiciel a vérifié les mots, mais aucun locuteur natif ne les a encore évaluées.", "samples": [{"t": "J'ai toujours la cassette. On entend papi rire dans le jardin, et puis ça coupe. Je n'ai jamais su ce qui le faisait rire.", "f": "fr-1.mp3"}, {"t": "Le chien attend encore devant la porte, tous les soirs, à six heures. C'était l'heure où mon père rentrait à la maison. Hier soir, je me suis assise par terre, à côté de lui. On a attendu ensemble. Personne n'est venu.", "f": "fr-2.mp3"}]}, "it": {"name": "Italiano", "lead": "Una voce che legge brevi storie come le racconta una persona. In 12 lingue.", "ai": "Tutte le voci di questa pagina sono create con l'IA.", "listen": "Ascolta", "own": "Prova il tuo testo", "text": "Il tuo testo", "voice": "Voce", "auto": "Voce di questa lingua", "takes": "Numero di versioni", "copy": "Copia comando", "copied": "Copiato", "colab": "Apri in Google Colab", "access": "Il modello è gratuito, ma devi accedere a Hugging Face e accettare una volta le condizioni di accesso.", "install": "Installa", "guide": "Guida completa su GitHub", "warn": "Un ascoltatore ha valutato il turco. Nelle altre lingue un programma ha controllato le parole, ma nessun madrelingua le ha ancora valutate.", "samples": [{"t": "La cassetta ce l'ho ancora. Si sente il nonno ridere in cortile, e poi la registrazione si interrompe. Non ho mai saputo di cosa ridesse.", "f": "it-1.mp3"}, {"t": "Il cane aspetta ancora davanti alla porta, ogni sera, alle sei. Era l'ora in cui mio padre tornava a casa. Ieri sera mi sono seduta per terra, accanto a lui. Abbiamo aspettato insieme. Non è arrivato nessuno.", "f": "it-2.mp3"}]}, "ru": {"name": "Русский", "lead": "Голос, который читает короткие истории так, как их рассказывает человек. На 12 языках.", "ai": "Все голоса на этой странице созданы ИИ.", "listen": "Слушать", "own": "Попробуйте свой текст", "text": "Ваш текст", "voice": "Голос", "auto": "Голос этого языка", "takes": "Количество вариантов", "copy": "Скопировать команду", "copied": "Скопировано", "colab": "Открыть в Google Colab", "access": "Модель бесплатна, но нужно один раз войти в Hugging Face и принять условия доступа.", "install": "Установка", "guide": "Полное руководство на GitHub", "warn": "Турецкий оценил слушатель. В других языках слова проверила программа, но носители языка их ещё не оценивали.", "samples": [{"t": "Кассета до сих пор у меня. Слышно, как дедушка смеётся во дворе, а потом запись обрывается. Я так и не узнала, над чем он смеялся.", "f": "ru-1.mp3"}, {"t": "Собака до сих пор каждый вечер в шесть часов ждёт у двери. В это время папа всегда приходил домой. Вчера вечером я села на пол рядом с ней. Мы ждали вместе. Никто не пришёл.", "f": "ru-2.mp3"}]}, "ar": {"name": "العربية", "lead": "صوت يقرأ القصص القصيرة كما يرويها إنسان. بـ 12 لغة.", "ai": "كل الأصوات في هذه الصفحة مصنوعة بالذكاء الاصطناعي.", "listen": "استمع", "own": "جرّب نصّك", "text": "نصّك", "voice": "الصوت", "auto": "صوت هذه اللغة", "takes": "عدد القراءات", "copy": "انسخ الأمر", "copied": "تم النسخ", "colab": "افتح في Google Colab", "access": "النموذج مجاني، لكن عليك تسجيل الدخول إلى Hugging Face والموافقة على شروط الوصول مرة واحدة.", "install": "التثبيت", "guide": "الدليل الكامل على GitHub", "warn": "قيّم أحد المستمعين الأصوات التركية. أما اللغات الأخرى فقد فُحصت كلماتها ببرنامج، ولم يقيّمها أي متحدث أصلي بعد.", "samples": [{"t": "ما زلت أحتفظ بالشريط. فيه صوت جَدّي وهو يضحك في الفناء، ثم ينقطع الصوت فجأة. وحتى اليوم لا أعرف ما الذي كان يُضحِكه.", "f": "ar-1.mp3"}, {"t": "ما زال الكلب ينتظر عند الباب كل مساء في الساعة السادسة. في هذا الوقت كان أبي يعود إلى البيت. ليلة أمس جلست على الأرض بجانبه. انتظرنا معا. لم يأت أحد.", "f": "ar-2.mp3"}]}, "ja": {"name": "日本語", "lead": "短い物語を、人が語るように読む声。12の言語に対応。", "ai": "このページの音声はすべてAIで作られています。", "listen": "聴く", "own": "自分の文章で試す", "text": "文章", "voice": "声", "auto": "この言語の声", "takes": "読み上げの回数", "copy": "コマンドをコピー", "copied": "コピーしました", "colab": "Google Colabで開く", "access": "モデルは無料ですが、最初に一度Hugging Faceにログインしてアクセス条件に同意する必要があります。", "install": "インストール", "guide": "GitHubの詳しいガイド", "warn": "トルコ語は聴き手が評価しました。ほかの言語はソフトで言葉を確認しましたが、母語話者による評価はまだありません。", "samples": [{"t": "あのテープ、まだ持ってるんだ。庭でおじいちゃんが笑ってて、そこで急に切れる。何がそんなにおかしかったのか、ずっとわからないまま。", "f": "ja-1.mp3"}, {"t": "犬は今でも、毎晩六時になると、玄関で待っています。それは、父が帰ってくる時間でした。ゆうべ、私も隣に座りました。一緒に待ちました。誰も、帰ってきませんでした。", "f": "ja-2.mp3"}]}, "zh": {"name": "中文", "lead": "像人讲故事一样朗读短篇故事的声音。支持12种语言。", "ai": "本页所有声音均由AI生成。", "listen": "试听", "own": "试试你自己的文字", "text": "你的文字", "voice": "声音", "auto": "该语言的声音", "takes": "朗读次数", "copy": "复制命令", "copied": "已复制", "colab": "在 Google Colab 中打开", "access": "模型免费，但需要登录 Hugging Face 并同意访问条款（只需一次）。", "install": "安装", "guide": "GitHub 上的完整指南", "warn": "土耳其语由一位听者评分。其他语言的字词由软件检查过，但还没有母语者评分。", "samples": [{"t": "那盘带子我还留着。爷爷在院子里笑，然后画面一下子就断了。到底什么事那么好笑，我到现在都不知道。", "f": "zh-1.mp3"}, {"t": "每天晚上六点，狗还是会在门口等着。以前，爸爸总是这个时候回家。昨天晚上，我在它旁边坐了下来。我们一起等。谁也没有回来。", "f": "zh-2.mp3"}]}, "id": {"name": "Bahasa Indonesia", "lead": "Suara yang membacakan cerita pendek seperti orang bercerita. Dalam 12 bahasa.", "ai": "Semua suara di halaman ini dibuat dengan AI.", "listen": "Dengarkan", "own": "Coba teks Anda sendiri", "text": "Teks Anda", "voice": "Suara", "auto": "Suara bahasa ini", "takes": "Jumlah versi", "copy": "Salin perintah", "copied": "Tersalin", "colab": "Buka di Google Colab", "access": "Model ini gratis, tetapi Anda harus masuk ke Hugging Face dan menyetujui persyaratan akses, cukup sekali.", "install": "Pasang", "guide": "Panduan lengkap di GitHub", "warn": "Bahasa Turki dinilai oleh seorang pendengar. Kata-kata dalam bahasa lain diperiksa perangkat lunak, tetapi belum dinilai penutur asli.", "samples": [{"t": "Kasetnya masih aku simpan. Ada suara Kakek ketawa di halaman, terus tiba-tiba putus. Sampai sekarang aku nggak tahu Kakek ngetawain apa.", "f": "id-1.mp3"}, {"t": "Anjing itu masih menunggu di depan pintu setiap jam enam sore. Dulu, jam segitu ayah pulang ke rumah. Tadi malam aku duduk di lantai, di sampingnya. Kami menunggu bersama. Tidak ada yang datang.", "f": "id-2.mp3"}]}};
-const $ = id => document.getElementById(id);
-let lang = 'en', edited = false;
+// DATA (texts of the page) and SOUND (length, word times and loudness of every sample) come from data.js.
+const $ = id => document.getElementById(id), root = document.documentElement, audio = new Audio();
+const PLAY = 'M7 4.2v15.6a1 1 0 0 0 1.5.86l13-7.8a1 1 0 0 0 0-1.72l-13-7.8A1 1 0 0 0 7 4.2z', PAUSE = 'M6 4h4.5v16H6zM13.5 4H18v16h-4.5z';
+let lang = 'en', sound, words = [], edited = false, turn = 0;
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+function outline(levels) {  // a smooth closed shape, mirrored around the middle
+  const step = 1600 / (levels.length - 1), up = levels.map((v, i) => [i * step, 3 + v * .95]);
+  const half = (points, sign) => points.slice(1).map(([x, h], i) => {
+    const [px, ph] = points[i], mid = (px + x) / 2;
+    return `Q${px.toFixed(1)} ${(100 - sign * ph).toFixed(1)} ${mid.toFixed(1)} ${(100 - sign * (ph + h) / 2).toFixed(1)}`;
+  }).join('');
+  return `M0 100${half(up, 1)}L1600 100${half([...up].reverse(), -1)}L0 100Z`;
+}
+function draw() {
+  const at = audio.currentTime, share = Math.min(1, at / sound.n);
+  $('part').setAttribute('width', share * 1600);
+  $('seek').value = share * 1000;
+  $('seek').setAttribute('aria-valuetext', clock(at));
+  $('time').textContent = `${clock(at)} / ${clock(sound.n)}`;
+  $('text').classList.toggle('heard', at > 0);
+  let now = -1;
+  sound.w.forEach(([, , start], i) => { if (start <= at + .06) now = i; });
+  words.forEach((word, i) => { word.classList.toggle('said', i < now); word.classList.toggle('now', i === now); });
+}
+function state() {
+  const going = !audio.paused;
+  $('icon').setAttribute('d', going ? PAUSE : PLAY);
+  $('play').setAttribute('aria-label', DATA[lang][going ? 'pause' : 'play']);
+  cancelAnimationFrame(turn);
+  if (going) (function next() { draw(); turn = requestAnimationFrame(next); })();
+}
+function voice(number) {
+  const sample = DATA[lang].samples[number];
+  audio.pause();
+  audio.src = 'samples/' + sample.f;
+  sound = SOUND[sample.f];
+  root.dataset.tone = (Object.keys(DATA).indexOf(lang) + number) % 5;
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--ground').trim();
+  [...$('voices').children].forEach((b, i) => b.setAttribute('aria-pressed', i === number));
+  const parts = [];
+  let end = 0;
+  words = sound.w.map(([from, to, start]) => {
+    const word = document.createElement('i');
+    word.textContent = sample.t.slice(from, to);
+    word.onclick = () => { audio.currentTime = start; audio.play(); };
+    parts.push(sample.t.slice(end, from), word);
+    end = to;
+    return word;
+  });
+  $('text').replaceChildren(...parts, sample.t.slice(end));
+  const shape = outline(sound.e), g = $('outline');
+  $('rest').setAttribute('d', shape);
+  $('done').setAttribute('d', shape);
+  g.classList.remove('grow'); g.getBoundingClientRect(); g.classList.add('grow');
+  draw();
+}
 function command() {
-  const text = $('text').value.replace(/\s+/g, ' ').trim().replaceAll("'", "'\\''");
-  $('cmd').textContent = `mertvox say '${text}' --lang ${lang}` + ($('voice').value ? ` --voice ${$('voice').value}` : '') + ` --takes ${$('takes').value}`;
+  const text = $('own').value.replace(/\s+/g, ' ').trim().replaceAll("'", "'\\''"), v = $('voice').value;
+  $('cmd').textContent = `mertvox say '${text}' --lang ${lang}${v && ` --voice ${v}`} --takes ${$('takes').value}`;
 }
 function show(l) {
   lang = l;
-  const d = DATA[l], root = document.documentElement;
+  const d = DATA[l];
   root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
-  $('text').maxLength = ['ar', 'ja', 'zh'].includes(l) ? 300 : 600;
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = d[e.dataset.t]);
-  $('samples').replaceChildren(...d.samples.map(s => {
-    const f = document.createElement('figure'), q = document.createElement('blockquote'), a = document.createElement('audio');
-    q.textContent = s.t; a.controls = true; a.preload = 'none'; a.src = 'samples/' + s.f; a.setAttribute('aria-label', s.t.slice(0, 60)); f.append(q, a); return f;
+  $('voices').setAttribute('aria-label', d.voice);
+  $('seek').setAttribute('aria-label', d.listen);
+  $('voices').replaceChildren(...d.samples.map((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = s.v; b.onclick = () => { voice(i); audio.play(); };
+    return b;
   }));
-  $('voice').replaceChildren(new Option(d.auto, ''), ...(l === 'tr' ? ['varen', 'orvan', 'savrin', 'chat', 'joy'] : [`${l}-sad`]).map(v => new Option(v, v)));
+  $('own').maxLength = ['ar', 'ja', 'zh'].includes(l) ? 300 : 600;
+  $('voice').replaceChildren(new Option(d.auto, ''), ...(l === 'tr' ? ['varen', 'orvan', 'savrin', 'chat', 'joy'] : [...(l === 'en' ? ['nerisa', 'zelya', 'velmira', 'corvan', 'kaelor'] : []), `${l}-sad`]).map(v => new Option(v, v)));
   $('guide').href = `https://github.com/mertturedu/mertvox/blob/main/guides/${l}.md`;
-  if (!edited) $('text').value = d.samples[0].t;
-  command();
+  if (!edited) $('own').value = d.samples[0].t;
+  command(); voice(0); state();
 }
 Object.keys(DATA).forEach(l => {
   const b = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span');
-  i.type = 'radio'; i.name = 'lang'; i.value = l; s.textContent = DATA[l].name; s.lang = l;
+  i.type = 'radio'; i.name = 'lang'; i.value = l; i.className = 'hide'; s.textContent = DATA[l].name; s.lang = l;
   i.onchange = () => { history.replaceState(null, '', '#' + l); show(l); };
   b.append(i, s); document.querySelector('.langs').append(b);
 });
-$('text').oninput = () => { edited = true; command(); };
+audio.preload = 'metadata';
+audio.onplay = audio.onpause = state;
+audio.onseeked = draw;
+audio.onended = () => { audio.currentTime = 0; };
+$('play').onclick = () => audio.paused ? audio.play() : audio.pause();
+$('seek').oninput = e => { audio.currentTime = e.target.value / 1000 * sound.n; };
+$('own').oninput = () => { edited = true; command(); };
 $('voice').onchange = $('takes').onchange = command;
-$('copy').onclick = async () => {
-  try { await navigator.clipboard.writeText($('cmd').textContent); $('copy').textContent = DATA[lang].copied; setTimeout(() => $('copy').textContent = DATA[lang].copy, 1600); }
-  catch { getSelection().selectAllChildren($('cmd')); }
-};
-document.addEventListener('play', e => document.querySelectorAll('audio').forEach(a => a !== e.target && a.pause()), true);
+document.querySelectorAll('[data-copy]').forEach(button => button.onclick = async () => {
+  const from = $(button.dataset.copy);
+  try { await navigator.clipboard.writeText(from.textContent); button.textContent = DATA[lang].copied; setTimeout(() => button.textContent = DATA[lang].copy, 1600); }
+  catch { getSelection().selectAllChildren(from); }
+});
 const wanted = [location.hash.slice(1), ...(navigator.languages || []).map(x => x.slice(0, 2))].find(l => DATA[l]) || 'en';
 document.querySelector(`input[value=${wanted}]`).checked = true;
+document.querySelector('.langs :checked+span').scrollIntoView({block: 'nearest', inline: 'center'});
 show(wanted);
 </script>
 </body>

@@ -101,6 +101,41 @@
     "made_for": "en",
     "source": "Speaking style: Kirsten Wever, LibriVox, public domain. Voice colour: donor f179 (CC0), converted with LAION HVC (CC BY 4.0)."
   },
+  "zelya": {
+    "about": "Young, bright and quick, female, English.",
+    "made_for": "en",
+    "guidance": 2.0,
+    "longest_pause": 0.9,
+    "source": "The plain recording of donor Hannah, Kyutai voice donations (CC0)."
+  },
+  "nerisa": {
+    "about": "Calm and clear, female, English.",
+    "made_for": "en",
+    "guidance": 2.0,
+    "longest_pause": 0.9,
+    "source": "The plain recording of donor 3973, Kyutai voice donations (CC0)."
+  },
+  "velmira": {
+    "about": "Even and polished, British female voice, English.",
+    "made_for": "en",
+    "guidance": 2.0,
+    "longest_pause": 0.9,
+    "source": "The plain recording of speaker p233, CSTR VCTK Corpus (CC BY 4.0)."
+  },
+  "corvan": {
+    "about": "Deep and firm, male, English.",
+    "made_for": "en",
+    "guidance": 2.0,
+    "longest_pause": 0.9,
+    "source": "The plain recording of donor Sp46, Kyutai voice donations (CC0)."
+  },
+  "kaelor": {
+    "about": "Soft and warm, male, English.",
+    "made_for": "en",
+    "guidance": 2.0,
+    "longest_pause": 0.9,
+    "source": "The plain recording of donor Cicada, Kyutai voice donations (CC0)."
+  },
   "es-sad": {
     "about": "Sad, for quiet stories, Spanish (Latin America).",
     "made_for": "es",

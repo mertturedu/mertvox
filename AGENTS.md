@@ -26,7 +26,7 @@ To change the code, clone the repository instead and run `uv venv --python 3.12 
 
 `mertvox doctor` downloads nothing. Solve every line with `✗` by the command after the arrow. Lines with `!` are only notes; the model and the login come in the next step.
 
-Expect: 29 voices: `narrator`, `chat`, `joy`, the male voices `varen`, `orvan` and `savrin`, `donor`, and two for each of `en es pt de fr it ru ar ja zh id`: the default (`en`) and the sad one (`en-sad`).
+Expect: 34 voices: `narrator`, `chat`, `joy`, the male voices `varen`, `orvan` and `savrin`, `donor`, the English voices `zelya`, `nerisa`, `velmira` (women), `corvan` and `kaelor` (men), and two for each of `en es pt de fr it ru ar ja zh id`: the default (`en`) and the sad one (`en-sad`).
 
 ## 3. Get access and check the engine
 
@@ -44,7 +44,7 @@ Expect: a line that starts with `OK`. The first run downloads 5.2 GB and continu
 mertvox say "TEXT" --lang en --takes 3 --out output
 ```
 
-`--lang` can be `tr en es pt de fr it ru ar ja zh id`; always set it, because without it the text is read as English. Leave `--voice` out to use the voice of that language, or use `LANGUAGE-sad` for a sad story. A text can have 600 characters, or 300 in Arabic, Japanese and Chinese. Files are named `LANG-VOICE-SEED.wav`, so a new text replaces old takes: use a new `--out` for each text. Expect: one path per take. A line that starts with `CHECK` names a take that is much longer than the others: it is probably broken, make another one with a new `--seed`. You cannot hear the files: ask the user to listen and choose. Never claim that a reading sounds good.
+`--lang` can be `tr en es pt de fr it ru ar ja zh id`; always set it, because without it the text is read as English. Leave `--voice` out to use the voice of that language, or use `LANGUAGE-sad` for a sad story. English has five more voices: `--voice nerisa` is calm, `zelya` quick, `corvan` deep. A text can have 600 characters, or 300 in Arabic, Japanese and Chinese. Files are named `LANG-VOICE-SEED.wav`, so a new text replaces old takes: use a new `--out` for each text. Expect: one path per take. A line that starts with `CHECK` names a take that is much longer than the others: it is probably broken, make another one with a new `--seed`. You cannot hear the files: ask the user to listen and choose. Never claim that a reading sounds good.
 
 `mertvox` without a command opens an interactive studio for people. Use `mertvox say` yourself, and show the user the studio and the guide in their language (`guides/CODE.md`).
 

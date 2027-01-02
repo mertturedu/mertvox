@@ -30,6 +30,11 @@ Male voices for Turkish: plain, unconverted recordings from the Kyutai voice don
 - orvan: donor Esteban_Aguirre_Arias
 - savrin: donor SSA150803
 
+Voices for English: plain, unconverted recordings; changed: cut at a sentence where needed, mono, 24 kHz, level
+- zelya: donor Hannah, nerisa: donor 3973, corvan: donor Sp46, kaelor: donor Cicada, all from the Kyutai voice donations, CC0
+- velmira: speaker p233, CSTR VCTK Corpus (version 0.92), Junichi Yamagishi, Christophe Veaux, Kirsten MacDonald, University of Edinburgh, CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/), https://doi.org/10.7488/ds/2645 . The corpus asks its users not to try to identify a speaker.
+
 Language voices (speaking style from these recordings; pitch and voice colour changed with LAION HVC and donor f179,
 except ru, which was changed another way)
 - en: Amanda Friday, LibriVox, public domain

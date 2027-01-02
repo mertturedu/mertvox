@@ -89,6 +89,11 @@ Komutlar `/` ile başlar:
 | `varen` | Türkçe, tok ve net bir erkek sesi |
 | `orvan` | Türkçe, temiz ve dengeli bir erkek sesi |
 | `savrin` | Türkçe, sıcak ve canlı bir erkek sesi |
+| `zelya` | İngilizce, genç, parlak ve hareketli bir kadın sesi |
+| `nerisa` | İngilizce, sakin ve net bir kadın sesi |
+| `velmira` | İngilizce, dengeli, İngiliz aksanlı bir kadın sesi |
+| `corvan` | İngilizce, tok ve kararlı bir erkek sesi |
+| `kaelor` | İngilizce, yumuşak ve sıcak bir erkek sesi |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | ana dili o dil olan bir okuyucunun konuşma tarzı; dile göre kendiliğinden seçilir |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | hüzünlü, sakin hikâyeler için; yeni ve hâlâ biraz boğuk |
 | `donor` | düz bir İngilizce kayıt, geri kalan bütün dillerde kullanılır |

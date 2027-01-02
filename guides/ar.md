@@ -103,6 +103,11 @@ mertvox
 | <code dir="ltr">varen</code> | بالتركية، صوت رجل عميق وواضح |
 | <code dir="ltr">orvan</code> | بالتركية، صوت رجل نقي ومتوازن |
 | <code dir="ltr">savrin</code> | بالتركية، صوت رجل دافئ وحيوي |
+| <code dir="ltr">zelya</code> | الإنجليزية، صوت امرأة شابة، مشرق وسريع |
+| <code dir="ltr">nerisa</code> | الإنجليزية، صوت امرأة هادئ وواضح |
+| <code dir="ltr">velmira</code> | الإنجليزية، صوت امرأة متزن بلكنة بريطانية |
+| <code dir="ltr">corvan</code> | الإنجليزية، صوت رجل عميق وثابت |
+| <code dir="ltr">kaelor</code> | الإنجليزية، صوت رجل ناعم ودافئ |
 | <code dir="ltr">en</code> <code dir="ltr">es</code> <code dir="ltr">pt</code> <code dir="ltr">de</code> <code dir="ltr">fr</code> <code dir="ltr">it</code> <code dir="ltr">ru</code> <code dir="ltr">ar</code> <code dir="ltr">ja</code> <code dir="ltr">zh</code> <code dir="ltr">id</code> | أسلوب كلام قارئ لغته الأم هي هذه اللغة؛ يُختار تلقائيًا بحسب اللغة |
 | <code dir="ltr">en-sad</code> <code dir="ltr">es-sad</code> <code dir="ltr">pt-sad</code> <code dir="ltr">de-sad</code> <code dir="ltr">fr-sad</code> <code dir="ltr">it-sad</code> <code dir="ltr">ru-sad</code> <code dir="ltr">ar-sad</code> <code dir="ltr">ja-sad</code> <code dir="ltr">zh-sad</code> <code dir="ltr">id-sad</code> | حزين، للقصص الهادئة؛ جديد وما زال مكتومًا قليلًا |
 | <code dir="ltr">donor</code> | تسجيل إنجليزي بسيط، يُستخدم لكل اللغات الأخرى |

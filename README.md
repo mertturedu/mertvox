@@ -116,14 +116,15 @@ engine = MertVox("en")
 sf.write("story.wav", engine.say("I still have the tape.", voice="en", seed=1), engine.sample_rate)
 ```
 
-`mertvox voices` lists the 29 voices. A path to your own clean 5-15 second wav also works as a voice. Use only voices you have permission to use.
+`mertvox voices` lists the 34 voices. A path to your own clean 5-15 second wav also works as a voice. Use only voices you have permission to use.
 
 ## Languages
 
 | Language | Status |
 |---|---|
 | Turkish | tuned, rated by a listener |
-| English, Spanish (Latin America), Portuguese (Brazil), German, French, Italian, Arabic, Japanese, Indonesian | own voice; software found 97-100 % of the words right in three readings; not yet rated by native speakers |
+| English | own voice and five more: `zelya`, `nerisa`, `velmira`, `corvan`, `kaelor`; checked by software, not yet rated by native speakers |
+| Spanish (Latin America), Portuguese (Brazil), German, French, Italian, Arabic, Japanese, Indonesian | own voice; software found 97-100 % of the words right in three readings; not yet rated by native speakers |
 | Russian | own voice; 100, 100 and 92 % of the words right |
 | Chinese (Mandarin) | own voice; one of three readings was completely right, two broke. Make more takes and check them |
 | 18 more languages of VoxCPM2 | not tested here |
@@ -138,6 +139,7 @@ Native speakers are welcome: open an issue and say how it sounds, or correct the
 - The model adds a soft hiss in some languages. MertVox removes it by default, together with the hum in long pauses. Turkish does not need it.
 - The three male voices for Turkish, `varen`, `orvan` and `savrin`, are new since version 0.6.0. Software found every word right in all 18 readings of two texts. One listener called them good, but too fast and still recognisable as AI; the pauses are longer since then. A fourth voice, `denvar`, was removed in 0.8.0 because it sounded like a machine. The donors are not Turkish speakers, so a slight accent is possible. `savrin` hisses more than the other two.
 - Since version 0.9.0 `varen` has small weights of its own (72 MB) that learned from recorded Turkish conversations. In two blind pairs one listener chose them both times, and called the difference small; for `savrin` the old weights were as good, so the other voices did not change.
+- The five named English voices, `zelya`, `nerisa`, `velmira` (women), `corvan` and `kaelor` (men), are new in version 0.10.0. Software found no lost words, no jumps in pitch and no pause over 2.2 seconds in 198 of 200 readings of nine texts. **Nobody has judged them by ear yet.**
 - The sad voices (`en-sad` and so on) are still a little dull and tired. They are being improved.
 
 ## Improve it

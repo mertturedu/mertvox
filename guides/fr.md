@@ -89,6 +89,11 @@ Les commandes commencent par `/` :
 | `varen` | turc, voix d’homme grave et claire |
 | `orvan` | turc, voix d’homme nette et régulière |
 | `savrin` | turc, voix d’homme chaleureuse et vivante |
+| `zelya` | anglais, voix de femme jeune, claire et vive |
+| `nerisa` | anglais, voix de femme calme et nette |
+| `velmira` | anglais, voix de femme régulière, à l’accent britannique |
+| `corvan` | anglais, voix d’homme grave et ferme |
+| `kaelor` | anglais, voix d’homme douce et chaleureuse |
 | `en` `es` `pt` `de` `fr` `it` `ru` `ar` `ja` `zh` `id` | la façon de parler d'un lecteur natif ; choisie automatiquement selon la langue |
 | `en-sad` `es-sad` `pt-sad` `de-sad` `fr-sad` `it-sad` `ru-sad` `ar-sad` `ja-sad` `zh-sad` `id-sad` | triste, pour les histoires calmes ; nouvelle et encore un peu sourde |
 | `donor` | un simple enregistrement en anglais, utilisé pour toutes les autres langues |
